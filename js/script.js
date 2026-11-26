@@ -1,13 +1,19 @@
 /* =========================================================
-   Halos Sonoros en la Ciudad Puerto — script compartido
+   Kamis Sonoros de las Ciudades Puerto — script compartido
    Carga la base de fichas y escribe los números en la página.
    Ningún número se escribe a mano: todo sale de los datos.
    ========================================================= */
 
-const RUTA_DATOS = "assets/data/base_barrio_puerto.json";
-
-// Lugares numerados del mar hacia el interior (orden fijo de la pieza).
-const LUGARES = ["Muelle Prat", "Plaza Sotomayor", "Calle Serrano", "Plaza Echaurren"];
+// Dos puertos. Cada base tiene el mismo formato (ver 01_Datos/…/LEEME.md).
+const CIUDADES = [
+  { ciudad: "Valparaíso",   zona: "Barrio Puerto",              ruta: "assets/data/base_barrio_puerto.json",
+    lugares: ["Muelle Prat", "Plaza Sotomayor", "Calle Serrano", "Plaza Echaurren"] },
+  { ciudad: "Buenos Aires", zona: "Puerto Madero y Plaza de Mayo", ruta: "assets/data/base_buenos_aires.json",
+    lugares: ["Puente de la Mujer", "Plaza de Mayo"] },
+];
+// Lugares numerados 01–06: en cada ciudad, del agua hacia el interior.
+const LUGARES = CIUDADES.flatMap((c) => c.lugares);
+const ciudadDe = (lugar) => CIUDADES.find((c) => c.lugares.includes(lugar))?.ciudad ?? "";
 
 // Especies: el único color de la pieza (mismos valores que en style.css).
 const ESPECIES = {
@@ -23,6 +29,10 @@ const numeroLugar = (lugar) => String(LUGARES.indexOf(lugar) + 1).padStart(2, "0
 const HORA_MIN = 9.5, HORA_MAX = 19.25;   // 09:30 – 19:15
 const DB_MIN = 50, DB_MAX = 80;
 const horaDecimal = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h + m / 60; };
+// Registros de madrugada (antes de las 06:00) se cuentan después de medianoche: 00:20 → 24,33.
+// Quedan fuera del eje 09:30–19:15 y se muestran aparte como "noche".
+const horaDelDia = (hhmm) => { const h = horaDecimal(hhmm); return h < 6 ? h + 24 : h; };
+const esNoche = (f) => horaDelDia(f.hora_inicio) > 22;
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
@@ -32,17 +42,27 @@ const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
 document.documentElement.classList.add("js");
 
 async function cargarDatos() {
-  const resp = await fetch(RUTA_DATOS);
-  if (!resp.ok) throw new Error(`No se encontró ${RUTA_DATOS} (${resp.status})`);
-  return resp.json();
+  const partes = await Promise.all(CIUDADES.map(async (c) => {
+    const resp = await fetch(c.ruta);
+    if (!resp.ok) throw new Error(`No se encontró ${c.ruta} (${resp.status})`);
+    // Cada registro sabe de qué ciudad es y si se midió en terreno o se reconstruyó después.
+    return (await resp.json()).map((f) => ({ ...f, ciudad: c.ciudad, origen: f.origen || "terreno" }));
+  }));
+  return partes.flat();
 }
 
 // Escribe en cada [data-dato="…"] el valor calculado.
 function escribirConteos(fichas) {
+  const de = (ciudad) => fichas.filter((f) => f.ciudad === ciudad);
+  const vp = de("Valparaíso"), ba = de("Buenos Aires");
   const conteos = {
     fichas: fichas.length,
     sonidos: fichas.reduce((suma, f) => suma + f.sonidos.length, 0),
     lugares: new Set(fichas.map((f) => f.lugar)).size,
+    "fichas-vp": vp.length,
+    "fichas-ba": ba.length,
+    "lugares-ba": new Set(ba.map((f) => f.lugar)).size,
+    "reconstruidos-ba": ba.filter((f) => f.origen === "reconstruido").length,
   };
   document.querySelectorAll("[data-dato]").forEach((el) => {
     const valor = conteos[el.dataset.dato];
@@ -50,29 +70,85 @@ function escribirConteos(fichas) {
   });
 }
 
-// Botones 01–04 del filtro por lugar (solo los lugares que existen en los datos).
+// Paso 03: pestañas 01–04 (un lugar a la vez) y un resumen en una línea.
+// Hasta que la persona elija un lugar, el gráfico sigue al lugar de su momento más parecido.
 function crearFiltroLugares(fichas) {
   const caja = document.getElementById("filtro-lugares");
   if (!caja) return;
   const presentes = LUGARES.filter((l) => fichas.some((f) => f.lugar === l));
-  caja.innerHTML = presentes
-    .map((l) => {
-      const n = fichas.filter((f) => f.lugar === l).length;
-      return `<button class="lugar-btn" type="button" aria-pressed="false" data-lugar="${l}"
-                title="${n} registros"><b>${numeroLugar(l)}</b>${l}</button>`;
-    })
-    .join("");
+  caja.innerHTML = CIUDADES.map((c) => {
+    const ls = c.lugares.filter((l) => presentes.includes(l));
+    if (!ls.length) return "";
+    return `<div class="pestanas__grupo"><span class="pestanas__ciudad etiqueta">${c.ciudad}</span>${ls.map((l) =>
+      `<button class="pestana" type="button" role="tab" aria-selected="false" data-lugar="${l}">
+         <b class="display">${numeroLugar(l)}</b><span>${l}</span></button>`).join("")}</div>`;
+  }).join("");
 
-  // De momento solo marca el botón; el campo (etapa 3) atenuará los demás kamis al 15 %.
+  let elegidoAMano = false;
+  const resumen = document.getElementById("lugar-resumen");
+  const orden = Object.keys(ESPECIES);
+  const fmt = (n) => n.toLocaleString("es-CL", { maximumFractionDigits: 0 });
+  const lista = (xs) => xs.length > 1 ? xs.slice(0, -1).join(", ") + " y " + xs.at(-1) : xs.join("");
+
+  function marcar(lugar) {
+    caja.querySelectorAll(".pestana").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.lugar === lugar)));
+    if (!resumen) return;
+    const fs = fichas.filter((f) => f.lugar === lugar);
+    const horas = fs.map((f) => f.hora_inicio).sort((a, b) => horaDelDia(a) - horaDelDia(b));
+    const reconstruidos = fs.filter((f) => f.origen === "reconstruido").length;
+    const proms = fs.map((f) => f.db_prom);
+    const ss = fs.flatMap((f) => f.sonidos);
+    const por = orden.map((e) => [e, ss.filter((s) => s.categoria === e).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
+    resumen.innerHTML = `<b>${fs.length} ${fs.length === 1 ? "momento" : "momentos"}</b> entre las ${horas[0]} y las ${horas.at(-1)} ·
+      promedios de ${fmt(Math.min(...proms))} a ${fmt(Math.max(...proms))} dB ·
+      se oyeron ${lista(por.map(([e, n]) => `<span class="resumen__e" style="--c:${ESPECIES[e].color}">${n} de ${e.toLowerCase()}</span>`))}.
+      ${fs.length <= 3 ? "<em>Pocos registros: no alcanza para hablar del lugar en general.</em>" : ""}
+      ${reconstruidos ? `<em>${reconstruidos} de ${fs.length} ${reconstruidos === 1 ? "fue reconstruido" : "fueron reconstruidos"} después (figura con núcleo hueco): sirven para comparar, no como medición.</em>` : ""}`;
+  }
+
+  document.addEventListener("lugar-elegido", (e) => marcar(e.detail));
   caja.addEventListener("click", (e) => {
-    const btn = e.target.closest(".lugar-btn");
+    const btn = e.target.closest(".pestana");
     if (!btn) return;
-    const activo = btn.getAttribute("aria-pressed") === "true";
-    caja.querySelectorAll(".lugar-btn").forEach((b) => b.setAttribute("aria-pressed", "false"));
-    btn.setAttribute("aria-pressed", String(!activo));
-    document.dispatchEvent(new CustomEvent("filtro-lugar", { detail: activo ? null : btn.dataset.lugar }));
+    elegidoAMano = true;
+    document.dispatchEvent(new CustomEvent("lugar-elegido", { detail: btn.dataset.lugar }));
   });
+  // flechas del teclado entre pestañas
+  caja.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const bs = [...caja.querySelectorAll(".pestana")];
+    const i = bs.findIndex((b) => b.getAttribute("aria-selected") === "true");
+    const sig = bs[(i + (e.key === "ArrowRight" ? 1 : -1) + bs.length) % bs.length];
+    sig.focus(); sig.click();
+  });
+  // las láminas del paso 02 también eligen lugar
+  document.addEventListener("click", (e) => { if (e.target.closest(".lugar-lamina")) elegidoAMano = true; }, true);
+  // seguir el lugar del momento más parecido mientras no se haya elegido otro
+  document.addEventListener("mezcla-cambio", (e) => {
+    if (elegidoAMano || !e.detail?.id) return;
+    const f = fichas.find((x) => x.id === e.detail.id);
+    if (f) document.dispatchEvent(new CustomEvent("lugar-elegido", { detail: f.lugar }));
+  });
+  document.dispatchEvent(new CustomEvent("lugar-elegido", { detail: presentes[0] }));
 }
+
+// Paso actual en la barra (01 · 02 · 03) según la sección en pantalla.
+function seguirPasos() {
+  const enlaces = document.querySelectorAll(".barra__pasos a[data-paso]");
+  if (!enlaces.length || !("IntersectionObserver" in window)) return;
+  const obs = new IntersectionObserver((entradas) => {
+    entradas.forEach((e) => {
+      if (!e.isIntersecting) return;
+      enlaces.forEach((a) => a.toggleAttribute("aria-current", a.dataset.paso === e.target.id));
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  enlaces.forEach((a) => { const s = document.getElementById(a.dataset.paso); if (s) obs.observe(s); });
+  const portada = document.getElementById("portada");
+  if (portada) new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) enlaces.forEach((a) => a.removeAttribute("aria-current"));
+  }, { threshold: 0.5 }).observe(portada);
+}
+seguirPasos();
 
 // "Entre el 13 y el 29 de octubre de 2026" (o con dos meses si cruza de mes).
 function textoPeriodo(fichas) {
@@ -85,32 +161,33 @@ function textoPeriodo(fichas) {
   return `Entre el ${d1} de ${MESES[m1 - 1]} de ${a1} y el ${d2} de ${MESES[m2 - 1]} de ${a2}`;
 }
 
-// Anticipo de la portada: cada kami, tenue, en su lugar real del campo
-// (X = hora, Y = dB promedio, velo vertical de dB mín a máx).
+// Fondo de la portada: sobrio, en tinta. Cada momento real es un punto en su
+// lugar del campo (X = hora, Y = dB promedio) con una línea fina de dB mín a máx.
 function dibujarAnticipo(fichas) {
   const svg = document.getElementById("anticipo-svg");
   if (!svg) return;
   const dibujar = () => {
     const w = svg.clientWidth, h = svg.clientHeight;
     if (!w || !h) return;
-    const x = (f) => ((horaDecimal(f.hora_inicio) - HORA_MIN) / (HORA_MAX - HORA_MIN)) * w;
-    const y = (db) => h - ((limitar(db, DB_MIN, DB_MAX) - DB_MIN) / (DB_MAX - DB_MIN)) * h;
+    const mx = w * 0.04, my = h * 0.12;
+    const x = (f) => mx + ((horaDecimal(f.hora_inicio) - HORA_MIN) / (HORA_MAX - HORA_MIN)) * (w - 2 * mx);
+    const y = (db) => h - my - ((limitar(db, DB_MIN, DB_MAX) - DB_MIN) / (DB_MAX - DB_MIN)) * (h - 2 * my);
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-
-    const velos = fichas.map((f) => {
-      const cx = x(f);
-      if (f.db_min == null || f.db_max == null) // dato incompleto (BP-17): solo halo circular
-        return `<circle cx="${cx}" cy="${y(f.db_prom)}" r="9"/>`;
-      const ry = Math.max(6, (y(f.db_min) - y(f.db_max)) / 2);
-      return `<ellipse cx="${cx}" cy="${(y(f.db_min) + y(f.db_max)) / 2}" rx="7" ry="${ry}"/>`;
-    }).join("");
-    const nucleos = fichas.map((f) => `<circle cx="${x(f)}" cy="${y(f.db_prom)}" r="2.2"/>`).join("");
-
+    fichas = fichas.filter((f) => !esNoche(f));
+    const rangos = fichas.filter((f) => f.db_min != null && f.db_max != null)
+      .map((f) => `<line x1="${x(f)}" y1="${y(f.db_min)}" x2="${x(f)}" y2="${y(f.db_max)}"/>`).join("");
+    const nucleos = fichas.filter((f) => f.ciudad !== "Buenos Aires").map((f) => `<circle cx="${x(f)}" cy="${y(f.db_prom)}" r="2.6"/>`).join("");
+    const anillos = fichas.filter((f) => f.ciudad === "Buenos Aires").map((f) => `<circle cx="${x(f)}" cy="${y(f.db_prom)}" r="3"/>`).join("");
+    let grilla = "";
+    for (let hh = Math.ceil(HORA_MIN); hh <= HORA_MAX; hh++) {
+      const gx = mx + ((hh - HORA_MIN) / (HORA_MAX - HORA_MIN)) * (w - 2 * mx);
+      grilla += `<line x1="${gx}" y1="0" x2="${gx}" y2="${h}"/>`;
+    }
     svg.innerHTML = `
-      <defs><filter id="velo-anticipo" x="-100%" y="-100%" width="300%" height="300%">
-        <feGaussianBlur stdDeviation="5"/></filter></defs>
-      <g fill="var(--tinta)" filter="url(#velo-anticipo)" opacity=".16">${velos}</g>
-      <g fill="var(--tinta)" opacity=".38">${nucleos}</g>`;
+      <g stroke="var(--linea)" stroke-width="1" stroke-dasharray="1 5">${grilla}</g>
+      <g stroke="var(--tinta)" stroke-width="1" opacity=".22">${rangos}</g>
+      <g fill="var(--tinta)" opacity=".5">${nucleos}</g>
+      <g fill="none" stroke="var(--tinta)" stroke-width="1.2" opacity=".6">${anillos}</g>`;
   };
   dibujar();
   new ResizeObserver(dibujar).observe(svg);
@@ -250,7 +327,7 @@ cargarDatos()
     crearFiltroLugares(fichas);
     dibujarAnticipo(fichas);
     crearFranjaLugares(fichas);
-    llenarProyecto(fichas);
+    llenarProyecto(fichas.filter((f) => f.ciudad === "Valparaíso")); // proyecto.html describe el registro de Valparaíso
     document.dispatchEvent(new CustomEvent("datos-listos", { detail: fichas })); // lo escucha campo.js
   })
   .catch(avisarError);

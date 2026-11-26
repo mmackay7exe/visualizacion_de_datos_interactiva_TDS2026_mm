@@ -12,13 +12,15 @@
    ========================================================= */
 
 (() => {
-  const canvas = document.getElementById("campo-canvas");
-  if (!canvas) return;
+  // Si el gráfico propio no está en la página (ahora vive dentro del explorador de lugares),
+  // este archivo igual funciona como motor: prepara los kamis y sirve la API CAMPO.
+  const nuevo = (tag) => document.createElement(tag);
+  const canvas = document.getElementById("campo-canvas") || nuevo("canvas");
   const ctx = canvas.getContext("2d");
-  const lienzo = document.getElementById("campo-lienzo");
-  const etiqueta = document.getElementById("campo-etiqueta");
-  const reloj = document.getElementById("campo-minuto");
-  const botonPausa = document.getElementById("campo-pausa");
+  const lienzo = document.getElementById("campo-lienzo") || nuevo("div");
+  const etiqueta = document.getElementById("campo-etiqueta") || nuevo("div");
+  const reloj = document.getElementById("campo-minuto") || nuevo("span");
+  const botonPausa = document.getElementById("campo-pausa") || nuevo("button");
 
   // Capa fija (ejes + velos): se redibuja solo al cambiar tamaño o filtro.
   const capa = document.createElement("canvas");
@@ -39,6 +41,8 @@
   let dims = null;
   let lugarActivo = null;
   let enfocado = null;
+  let resaltado = null;   // momento más parecido a la mezcla del usuario
+  let marcaDb = null;     // nivel de la mezcla del usuario (línea en el campo)
 
   let t = 0;               // tiempo acumulado (s)
   let enPausa = false;
@@ -167,7 +171,7 @@
     return {
       f,
       semilla,
-      hora: horaDecimal(f.hora_inicio),
+      hora: horaDelDia(f.hora_inicio),
       textura: f.agrado == null ? "neutro" : f.agrado <= 2 ? "aspero" : f.agrado >= 4 ? "fluido" : "neutro",
       brazos: sonidos.map((s, k) => ({
         s,
@@ -190,12 +194,14 @@
     }
     canvas.style.height = alto + "px";
 
-    const m = { izq: 3.5 * rem, der: 1.5 * rem, arr: 2.5 * rem, aba: 2.75 * rem };
+    // Si el lugar elegido tiene registros de noche, se reserva una columna a la derecha.
+    const noche = visibles().some((k) => k.hora > HORA_MAX + 2);
+    const m = { izq: 3.5 * rem, der: noche ? 7 * rem : 1.5 * rem, arr: 2.5 * rem, aba: 2.75 * rem, noche };
     const plotW = ancho - m.izq - m.der;
     const plotH = alto - m.arr - m.aba;
     dims = {
       ancho, alto, dpr, rem, m, plotW, plotH,
-      sc: Math.min(1, Math.max(0.5, (0.62 * plotW) / 870)),   // escala de los kamis
+      sc: Math.min(1.25, Math.max(0.6, (0.8 * plotW) / 870)),  // escala de los kamis (un lugar a la vez: hay espacio)
       sv: Math.min(1.1, Math.max(0.6, plotW / 1100)),         // escala del velo
     };
     if (modo === "velos") {
@@ -309,7 +315,7 @@
     const b = document.getElementById("campo-modo");
     if (b) {
       b.setAttribute("aria-pressed", String(modo === "velos"));
-      b.textContent = modo === "velos" ? "Campo legible ⇄" : "Escena de velos ⇄";
+      b.textContent = modo === "velos" ? "Ver por hora ⇄" : "Ver por lugar ⇄";
     }
     canvas.setAttribute("aria-label", modo === "velos"
       ? "Escena de velos: cada lugar es un campo de curvas de nivel con sus kamis flotando dentro."
@@ -319,12 +325,17 @@
     refrescar();
   }
   document.getElementById("campo-modo")?.addEventListener("click", () => cambiarModo(modo === "velos" ? "campo" : "velos"));
-  const X = (h) => dims.m.izq + ((h - HORA_MIN) / (HORA_MAX - HORA_MIN)) * dims.plotW;
+  const X = (h) => h > HORA_MAX + 2
+    ? dims.m.izq + dims.plotW + dims.m.der * 0.58      // columna "noche"
+    : dims.m.izq + ((h - HORA_MIN) / (HORA_MAX - HORA_MIN)) * dims.plotW;
   const Y = (db) => dims.m.arr + dims.plotH - ((limitar(db, DB_MIN, DB_MAX) - DB_MIN) / (DB_MAX - DB_MIN)) * dims.plotH;
-  const alfa = (k) => (lugarActivo && k.f.lugar !== lugarActivo ? 0.15 : 1);
+  const alfa = () => 1;
+  // El gráfico muestra un lugar a la vez (sin atenuados): solo se dibujan sus momentos.
+  const visibles = () => kamis.filter((k) => !lugarActivo || k.f.lugar === lugarActivo);
 
   // ---------- Dibujo ----------
   function dibujar() {
+    if (!dims || !capa.width || !capa.height) return;   // sin gráfico propio en la página
     if (!dims) return;
     const { dpr } = dims;
     if (capaSucia) {
@@ -333,7 +344,8 @@
       if (modo === "velos") dibujarFondoVelos(cctx);
       else {
         dibujarEjes(cctx);
-        [...kamis].sort((a, b) => alfa(a) - alfa(b)).forEach((k) => dibujarVelo(cctx, k, alfa(k)));
+        visibles().forEach((k) => dibujarVelo(cctx, k, 1));
+        dibujarMarcasHora(cctx);
       }
       capaSucia = false;
     }
@@ -346,10 +358,46 @@
     const animar = !sinMovimiento.matches;
     const tc = animar ? t % CICLO : null;
     // primero los atenuados, al final el que está bajo el cursor
-    [...kamis]
-      .sort((a, b) => alfa(a) - alfa(b) || (a === enfocado) - (b === enfocado))
-      .forEach((k) => dibujarKami(ctx, k, dims.sc, alfa(k), tc));
+    visibles()
+      .sort((a, b) => (a === enfocado) - (b === enfocado))
+      .forEach((k) => dibujarKami(ctx, k, dims.sc, 1, tc));
+    dibujarMezcla(ctx);
   }
+
+  // La mezcla del usuario (paso 01) aparece en el campo: una línea a su nivel
+  // y un anillo en el momento registrado más parecido.
+  function dibujarMezcla(c) {
+    if (marcaDb == null && !resaltado) return;
+    const { m, plotW, rem } = dims;
+    c.save();
+    c.font = `500 ${0.6875 * rem}px "IBM Plex Mono", monospace`;
+    if (marcaDb != null) {
+      const y = Math.round(Y(marcaDb)) + 0.5;
+      c.strokeStyle = TINTA; c.globalAlpha = 0.75; c.lineWidth = 1; c.setLineDash([6, 4]);
+      c.beginPath(); c.moveTo(m.izq, y); c.lineTo(m.izq + plotW, y); c.stroke();
+      c.setLineDash([]);
+      const txt = `TU MEZCLA · ${fmt(marcaDb)} dB`;
+      const w = c.measureText(txt).width + 0.9 * rem;
+      c.globalAlpha = 1; c.fillStyle = TINTA;
+      c.beginPath(); c.roundRect(m.izq + plotW - w, y - 0.7 * rem, w, 1.4 * rem, 0.7 * rem); c.fill();
+      c.fillStyle = css("--papel"); c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(txt, m.izq + plotW - w / 2, y + 1);
+    }
+    const k = resaltado && visibles().find((x) => x.f.id === resaltado);
+    if (k) {
+      const r = 26 * dims.sc + 8;
+      c.strokeStyle = TINTA; c.globalAlpha = 0.9; c.lineWidth = 1; c.setLineDash([2, 3]);
+      c.beginPath(); c.arc(k.x, k.y, r, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+      c.fillStyle = TINTA; c.textAlign = "left"; c.textBaseline = "bottom";
+      c.fillText(`↘ EL MÁS PARECIDO · ${k.f.id}`, k.x - r * 0.4, k.y - r - 0.3 * rem);
+    }
+    c.restore();
+  }
+  document.addEventListener("mezcla-cambio", (ev) => {
+    marcaDb = ev.detail?.db ?? null;
+    resaltado = ev.detail?.id ?? null;
+    refrescar();
+  });
 
   function dibujarEjes(c) {
     const { m, plotW, plotH, rem } = dims;
@@ -381,6 +429,18 @@
     }
     c.setLineDash([]);
 
+    if (m.noche) {    // columna aparte para la madrugada, separada por un corte
+      const x0 = m.izq + plotW + 1.2 * rem, x1 = m.izq + plotW + m.der - 0.2 * rem;
+      c.fillStyle = linea; c.globalAlpha = 0.35;
+      c.fillRect(x0, m.arr, x1 - x0, plotH);
+      c.globalAlpha = 1; c.fillStyle = tinta2; c.textAlign = "center"; c.textBaseline = "top";
+      c.fillText("NOCHE", (x0 + x1) / 2, m.arr + plotH + 0.75 * rem);
+      c.strokeStyle = tinta2;
+      for (const yy of [m.arr + plotH - 4, m.arr + plotH + 4]) {
+        c.beginPath(); c.moveTo(m.izq + plotW + 0.35 * rem, yy + 3); c.lineTo(m.izq + plotW + 0.85 * rem, yy - 3); c.stroke();
+      }
+    }
+
     c.textAlign = "left";
     c.textBaseline = "alphabetic";
     c.fillText("↑ MÁS FUERTE · dB PROMEDIO", m.izq, m.arr - 1 * rem);
@@ -389,172 +449,47 @@
     c.restore();
   }
 
-  // Velo: franja borrosa de dB mín a dB máx (desenfoque con sombra: funciona también en Safari).
+  // Velo: franja borrosa de dB mín a dB máx, teñida por los colores de lo que sonó
+  // (cada especie pesa según su intensidad sumada). El gris es el ruido que cubre.
   function dibujarVelo(c, k, a) {
     const { sv, dpr } = dims;
     const f = k.f;
-    const ancho = 28 * sv, blur = 14 * sv;
-    const fuera = 10000;
-    c.save();
-    c.shadowColor = `rgba(30, 28, 26, ${0.16 * a})`;
-    c.shadowBlur = blur * dpr;
-    c.shadowOffsetX = fuera * dpr;
-    c.fillStyle = "#000";
-    c.beginPath();
-    if (f.db_min == null || f.db_max == null) {
-      c.arc(k.x - fuera, k.y, ancho * 0.6, 0, Math.PI * 2); // dato incompleto (BP-17)
-    } else {
+    const rx = 13 * sv;
+    let cy = k.y, ry = rx * 0.9;
+    if (f.db_min != null && f.db_max != null) {
       const y1 = Y(f.db_max), y2 = Y(f.db_min);
-      const alto = Math.max(ancho, y2 - y1);
-      c.roundRect(k.x - ancho / 2 - fuera, (y1 + y2) / 2 - alto / 2, ancho, alto, ancho / 2);
+      cy = (y1 + y2) / 2; ry = Math.max(rx, (y2 - y1) / 2);
     }
-    c.fill();
-    c.restore();
-  }
-
-  // Un kami: brazos (uno por sonido) y núcleo. tc = instante del ciclo (null = estático).
-  // opts.angulos: ángulos propios por brazo (la ficha los separa en cuadrantes).
-  function dibujarKami(c, k, sc, a, tc, opts = {}) {
-    const rnd = azar(k.semilla);
-    const tiembla = k.textura === "aspero" ? 1.5 * sc : 0;
-    // borde áspero: tiembla un poco en el tiempo
-    const j = () => {
-      const r1 = rnd(), r2 = rnd();
-      return tiembla ? (r1 - 0.5) * 2 * tiembla * (tc == null ? 1 : Math.cos(tc * 18 + r2 * 6.28)) : 0;
-    };
     c.save();
-    c.lineCap = k.textura === "fluido" ? "round" : "butt";
-
-    k.brazos.forEach(({ s, angulo: anguloCampo, plan, fase }, idx) => {
-      const angulo = opts.angulos?.[idx] ?? anguloCampo;
-      const i = s.intensidad ?? 1;
-      const sinDato = s.intensidad == null;
-      const L = (8 + (sinDato ? 1 : i) * 7) * sc; // 15–43 px a escala 1
-      const x0 = k.x, y0 = k.y;
-      const x1 = x0 + Math.cos(angulo) * L + j(), y1 = y0 + Math.sin(angulo) * L + j();
-      // Mezclador: una especie silenciada deja solo un tallo punteado y tenue
-      if (opts.apagadas?.has(s.categoria)) {
-        c.strokeStyle = TINTA;
-        c.lineWidth = 0.7;
-        c.globalAlpha = a * 0.18;
-        c.setLineDash([2, 3]);
-        c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-        c.setLineDash([]);
-        cabeza(c, s.categoria, x0, y0, x1, y1, i, Math.max(0.6, sc), s.patron, rnd, j, {}, true);
-        return;
-      }
-      const lv = tc == null ? 1 : nivel(plan, tc, FUNDIDO[k.textura]);
-
-      // tallo en tinta: el trazo dice el patrón; se aclara cuando el sonido calla
-      c.strokeStyle = TINTA;
-      c.lineWidth = 0.7 * Math.max(1, sc * 0.6);
-      c.globalAlpha = a * 0.55 * (0.45 + 0.55 * lv);
-      c.setLineDash(sinDato ? [2, 2] : (TRAZO_PATRON[s.patron] || []));
-      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-      c.setLineDash([]);
-
-      c.globalAlpha = a * lv;
-      const anim = tc == null ? {} : {
-        respira: 1 + 0.08 * Math.sin((2 * Math.PI * tc) / 4 + fase),       // personas: ±8 % cada 4 s
-        estalla: estallido(plan, tc),                                       // tránsito
-        vibra: 1.5 * sc * Math.sin(2 * Math.PI * 12 * tc + fase) * lv,       // máquinas: ±1,5 px a 12 Hz
-        deriva: { tc, amp: 2.5 * sc },                                      // naturaleza
-      };
-      cabeza(c, s.categoria, x0, y0, x1, y1, i, Math.max(0.6, sc), s.patron, rnd, j, anim);
-    });
-
     c.globalAlpha = a;
-    c.fillStyle = TINTA;
-    c.beginPath(); c.arc(k.x, k.y, 3.2 * sc, 0, Math.PI * 2); c.fill();
-
-    if (k === enfocado) {
-      c.strokeStyle = TINTA;
-      c.lineWidth = 1;
-      c.beginPath(); c.arc(k.x, k.y, 3.2 * sc + 4, 0, Math.PI * 2); c.stroke();
-    }
+    KAMI.halo(c, k, k.x, cy, rx, ry, 0.9, dpr, { tinte: 0.8 });
     c.restore();
   }
 
-  // Cabeza de cada brazo según la especie (formas del wireframe v2 + movimiento de §2).
-  // Importante: siempre consume la misma cantidad de rnd(), así la forma no salta entre cuadros.
-  // invisible = true: recorre igual el azar (para que los otros brazos no salten) pero no se ve.
-  function cabeza(c, especie, x0, y0, x1, y1, i, sc, patron, rnd, j = () => 0, anim = {}, invisible = false) {
-    const color = ESPECIES[especie]?.color ?? "#999";
-    const L = Math.hypot(x1 - x0, y1 - y0) || 1;
-    const ux = (x1 - x0) / L, uy = (y1 - y0) / L, px = -uy, py = ux;
-    const op = OPACIDAD_PATRON[patron] ?? 0.75;
-    const base = invisible ? 0 : c.globalAlpha;
-    c.fillStyle = color;
-    c.strokeStyle = color;
-    c.globalAlpha = base * op;
+  // Un kami (kami.js). tc = instante del ciclo (null = estático).
+  // opts.angulos: ángulos propios por brazo · opts.apagadas: especies silenciadas.
+  function dibujarKami(c, k, sc, a, tc, opts = {}) {
+    return KAMI.dibujar(c, k, sc, a, tc, {
+      ...opts,
+      marcado: opts.marcado ?? (k === enfocado),
+    });
+  }
 
-    if (especie === "Personas") {
-      // racimo que respira
-      const b = anim.respira ?? 1;
-      for (let n = 0; n < 3; n++) {
-        const cx = x0 + ux * L * (0.45 + 0.27 * n) * b, cy = y0 + uy * L * (0.45 + 0.27 * n) * b;
-        for (let p = 0; p < Math.floor(2 + i * 1.6); p++) {
-          const r = rnd() * 4.5 * sc * b, a = rnd() * Math.PI * 2, rr = (0.9 + rnd() * 0.9) * sc;
-          c.beginPath();
-          c.arc(cx + Math.cos(a) * r + j(), cy + Math.sin(a) * r + j(), rr, 0, Math.PI * 2);
-          c.fill();
-        }
-      }
-    } else if (especie === "Tránsito") {
-      // masa que estalla y se repliega
-      c.lineWidth = 1.6 * sc;
-      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-      const R = (2.2 + i * 1.1) * sc * (anim.estalla ?? 1);
-      c.globalAlpha = base * (0.85 * op + 0.15);
-      c.beginPath();
-      for (let n = 0; n < 14; n++) {
-        const a = (n / 14) * Math.PI * 2;
-        const rr = R * (1 + 0.28 * Math.sin(3 * a + x1) + 0.15 * rnd());
-        const x = x1 + Math.cos(a) * rr + j(), y = y1 + Math.sin(a) * rr + j();
-        n ? c.lineTo(x, y) : c.moveTo(x, y);
-      }
-      c.closePath(); c.fill();
-    } else if (especie === "Máquinas") {
-      // trazos rígidos que vibran
-      const v = anim.vibra ?? 0;
-      c.lineWidth = Math.max(1, 1.1 * sc); // más fino se ve gris en vez de violeta
-      const n = Math.floor(1 + i * 1.2);
-      for (let k = 0; k < n; k++) {
-        const off = (k - (n - 1) / 2) * 2.4 * sc + v;
-        c.beginPath();
-        c.moveTo(x0 + px * off + ux * L * 0.25, y0 + py * off + uy * L * 0.25);
-        c.lineTo(x1 + px * off, y1 + py * off);
-        c.stroke();
-      }
-    } else {
-      // naturaleza: partículas finas que derivan
-      const d = anim.deriva;
-      for (let p = 0; p < Math.floor(6 + i * 5); p++) {
-        const tt = rnd(), abre = (3 + tt * 9) * sc, ra = rnd(), rb = rnd(), f1 = rnd() * 6.28, f2 = rnd() * 6.28;
-        let cx = x0 + ux * L * (0.3 + tt * 0.9) + px * (ra - 0.5) * abre * 2;
-        let cy = y0 + uy * L * (0.3 + tt * 0.9) + py * (rb - 0.5) * abre * 2;
-        if (d) {
-          cx += Math.sin(d.tc * 0.55 + f1) * d.amp + Math.sin(d.tc * 0.23 + f2) * d.amp * 0.6;
-          cy += Math.cos(d.tc * 0.41 + f2) * d.amp * 0.7;
-        }
-        c.beginPath(); c.arc(cx, cy, 0.65 * sc, 0, Math.PI * 2); c.fill();
-      }
-    }
-    c.globalAlpha = base;
+  // Marcas en el eje de las horas: una por momento, para leer la hora exacta.
+  function dibujarMarcasHora(c) {
+    const { m, plotH, rem } = dims;
+    c.save();
+    c.strokeStyle = TINTA; c.globalAlpha = 0.7; c.lineWidth = 1;
+    visibles().forEach((k) => {
+      const x = Math.round(k.x) + 0.5, y = m.arr + plotH;
+      c.beginPath(); c.moveTo(x, y - 0.35 * rem); c.lineTo(x, y + 0.2 * rem); c.stroke();
+    });
+    c.restore();
   }
 
   // ---------- Leyenda: una muestra de cada especie ----------
   function dibujarMuestras() {
-    document.querySelectorAll("canvas[data-muestra]").forEach((m) => {
-      const dpr = window.devicePixelRatio || 1;
-      const w = m.clientWidth || 40, h = m.clientHeight || 16;
-      m.width = w * dpr; m.height = h * dpr;
-      const c = m.getContext("2d");
-      c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      c.clearRect(0, 0, w, h);
-      c.globalAlpha = 1;
-      cabeza(c, m.dataset.muestra, 2, h / 2, w - 6, h / 2, 3, 0.85, "C", azar(hash(m.dataset.muestra)));
-    });
+    document.querySelectorAll("canvas[data-muestra]").forEach((m) => KAMI.muestra(m, m.dataset.muestra));
   }
 
   // ---------- Bucle de animación ----------
@@ -653,8 +588,9 @@
   });
 
   // ---------- Filtro por lugar (botones 01–04 de script.js) ----------
-  document.addEventListener("filtro-lugar", (ev) => {
+  document.addEventListener("lugar-elegido", (ev) => {
     lugarActivo = ev.detail;
+    if (dims) medir();
     capaSucia = true;
     if (enfocado && lugarActivo && enfocado.f.lugar !== lugarActivo) enfocar(null);
     refrescar();

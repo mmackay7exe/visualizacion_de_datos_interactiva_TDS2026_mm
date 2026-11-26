@@ -24,10 +24,11 @@
     info.hidden = true;
     panel.hidden = false;
     construir();
+    if (MOTOR.kamiSonando() !== FICHA.kami()) sonar();   // si se había detenido, vuelve a sonar
     panel.closest(".ficha")?.scrollTo({ top: 0 });
   }
   function cerrarPanel() {
-    detener();
+    // volver a la ficha: el sonido sigue, pero vuelve a quedar tras el velo
     FICHA.apagadas.clear();
     FICHA.redibujar();
     panel.hidden = true;
@@ -45,9 +46,11 @@
     document.dispatchEvent(new CustomEvent("mesa-cargar", { detail: k.f.id }));
   });
 
+  // Al abrir una ficha el sonido empieza solo: aparece de a poco y se oye tras el velo
+  // (opaco, lejano). Al descorrer el velo, se abre y suena sin filtro.
   document.addEventListener("ficha-abierta", () => {
-    detener();
     if (!panel.hidden) construir();
+    sonar({ aparicion: 3.5 });
   });
   document.addEventListener("ficha-cerrada", () => {
     detener();
@@ -125,12 +128,14 @@
   const boton = $("mezclador-sonar");
   boton.addEventListener("click", () => (MOTOR.kamiSonando() === FICHA.kami() ? detener() : sonar()));
 
-  async function sonar() {
+  async function sonar(extra = {}) {
     const k = FICHA.kami();
     if (!k) return;
     const ok = await MOTOR.sonar(k, {
       apagadas: () => FICHA.apagadas,
-      velo: () => densidad(k.f.db_prom) * FICHA.proporcionVelo(),
+      // velado (vista de la ficha): opaco · descorrido (mezclador abierto): sin filtro
+      velo: () => (panel.hidden ? 0.85 + 0.15 * densidad(k.f.db_prom) : 0),
+      ...extra,
     });
     if (!ok) { $("mezclador-estado").textContent = "Este navegador no permite reproducir audio."; return; }
     boton.setAttribute("aria-pressed", "true");

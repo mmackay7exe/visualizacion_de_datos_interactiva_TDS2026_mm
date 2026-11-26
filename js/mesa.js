@@ -40,19 +40,22 @@
   let familiasPorEspecie = {}; // familias más usadas de cada especie (desde los datos)
   let rasgos = [];             // rasgos de cada kami registrado, para comparar
   let kamiMesa = null;
-  let t = 0, ultimo = null, pedido = null, visible = false;
+  let t = 0, ultimo = null, pedido = null, visible = false, visibleParecido = false;
+  let parecido = null;
+  const tParecido = () => (CAMPO.sinMovimiento() ? null : t % CAMPO.CICLO);
 
   // ---------- Controles ----------
   function crearControles() {
     $("mesa-especies").innerHTML = ORDEN.map((e) => {
       const m = mezcla.especies[e];
       return `<fieldset class="mesa-especie" data-especie="${e}" style="--c:${ESPECIES[e].color}">
-        <legend><i></i>${e}</legend>
+        <legend><canvas class="mesa-especie__muestra" data-especie-muestra="${e}" aria-hidden="true"></canvas>${e}</legend>
         ${deslizador(e, "n", "Cantidad", 0, 5, 1, m.n)}
         ${deslizador(e, "i", "Intensidad", 1, 5, 0.5, m.i)}
         ${deslizador(e, "r", "Ritmo", 0, 2, 1, m.r)}
       </fieldset>`;
     }).join("");
+    document.querySelectorAll("[data-especie-muestra]").forEach((cv) => KAMI.muestra(cv, cv.dataset.especieMuestra));
     actualizarRotulos();
   }
   function deslizador(e, clave, nombre, min, max, paso, valor) {
@@ -120,7 +123,7 @@
     mezcla.db = Math.round(limitar(k.f.db_prom, 50, 80));
     crearControles();
     cambio(true);
-    $("mesa").scrollIntoView({ behavior: "smooth" });
+    $("mezcla").scrollIntoView({ behavior: "smooth" });
   });
 
   // ---------- El kami de la mesa ----------
@@ -200,6 +203,7 @@
   function mostrarResultado(mejor, otros, yo) {
     if (!mejor) return;
     const f = mejor.k.f;
+    document.dispatchEvent(new CustomEvent("mezcla-cambio", { detail: { db: yo.db, id: f.id } }));
     const rango = f.db_min != null && f.db_max != null ? ` (${fmt(f.db_min)}–${fmt(f.db_max)})` : "";
     const filas = ORDEN.map((e) => {
       const t = yo[e], r = mejor.r[e];
@@ -207,33 +211,34 @@
       return `<tr><th><i style="background:${ESPECIES[e].color}"></i>${e}</th><td>${txt(t)}</td><td>${txt(r)}</td></tr>`;
     }).join("");
     $("mesa-resultado").innerHTML = `
-      <div class="resultado">
-        <div class="resultado__kami"><canvas id="mesa-parecido" aria-hidden="true"></canvas></div>
-        <div class="resultado__texto">
-          <p class="etiqueta">${cercania(mejor.d)} · así suena el kami de</p>
-          <p class="resultado__lugar"><span class="display">${numeroLugar(f.lugar)}</span> <span class="display">${esc(f.lugar)}</span></p>
-          <p class="mono resultado__meta">${f.id} · ${f.fecha?.split("-").reverse().join("-") ?? ""} · ${f.hora_inicio} · ${fmt(f.db_prom)} dB${rango} · ${esc(f.observador || "")}</p>
-          ${f.situacion_destacada ? `<p class="resultado__voz">«${esc(f.situacion_destacada)}»</p>` : ""}
-          <table class="resultado__tabla mono">
-            <thead><tr><th></th><th>tu mezcla</th><th>${f.id}</th></tr></thead>
-            <tbody>${filas}
-              <tr><th>Nivel</th><td>${fmt(yo.db)} dB</td><td>${fmt(f.db_prom)} dB</td></tr>
-            </tbody>
-          </table>
-          <div class="resultado__acciones">
-            <button class="ficha__mezclar" type="button" data-abrir="${f.id}">Ver este kami →</button>
-            ${otros.length ? `<span class="mono">También se parece a:</span>` : ""}
-            ${otros.map((o) => `<button class="lugar-btn" type="button" data-abrir="${o.k.f.id}">${o.k.f.id} · ${esc(o.k.f.lugar)} ${o.k.f.hora_inicio}</button>`).join("")}
+      <div class="parecido">
+        <canvas id="mesa-parecido" role="img" aria-label="Figura del momento ${f.id}"></canvas>
+        <div class="parecido__texto">
+          <p class="etiqueta">Dónde suena así · ${cercania(mejor.d).toLowerCase()}</p>
+          <p class="parecido__ficha"><span class="mono">Ficha</span> <b class="display">${esc(f.id)}</b></p>
+          <p class="parecido__lugar"><b>${numeroLugar(f.lugar)} ${esc(f.lugar)}</b></p>
+          <p class="mono parecido__meta">${f.ciudad} · ${f.hora_inicio} · ${fmt(f.db_prom)} dB${rango}${f.origen === "reconstruido" ? " · reconstruido" : ""}</p>
+          ${f.situacion_destacada ? `<p class="parecido__voz">«${esc(f.situacion_destacada)}»</p>` : ""}
+          <div class="parecido__acciones">
+            <button class="boton boton--lleno boton--chico" type="button" data-abrir="${f.id}">Abrir este momento</button>
+            ${otros.map((o) => `<button class="boton boton--chico" type="button" data-abrir="${o.k.f.id}">o ${numeroLugar(o.k.f.lugar)} ${esc(o.k.f.lugar)} ${o.k.f.hora_inicio}${o.k.f.ciudad === "Buenos Aires" ? " · BA" : ""}</button>`).join("")}
           </div>
         </div>
       </div>`;
-    dibujarParecido(mejor.k);
+    parecido = mejor.k;
+    const cv = $("mesa-parecido");
+    dibujarParecido();
   }
 
   $("mesa-resultado").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-abrir]");
     if (!b) return;
     detenerAudio();
+    const cv = document.getElementById("mesa-parecido");
+    if (cv && parecido && b.dataset.abrir === parecido.f.id) {
+      const r = cv.getBoundingClientRect();
+      window.FICHA_ORIGEN = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width * 0.35, t: performance.now() };
+    }
     document.dispatchEvent(new CustomEvent("abrir-ficha", { detail: b.dataset.abrir }));
   });
 
@@ -250,30 +255,26 @@
     return ang;
   }
 
-  function dibujarEn(c, cv, k, tc, velo) {
+  // Dibuja un momento en 2.5D con su halo (velo de color + gris según el nivel).
+  // Dibuja un momento con su halo (el velo: más denso cuanto más fuerte).
+  function dibujarEn(c, cv, k, tc, velo, chico = false) {
     const dpr = window.devicePixelRatio || 1;
     const W = cv.clientWidth, H = cv.clientHeight;
-    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    if (!W || !H) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, W, H);
-    const R = Math.min(W, H) / 2 - 8;
+    const R = Math.min(W, H) / 2 - 6;
     const cx = W / 2, cy = H / 2;
-    // velo: tamaño según dB máx., densidad según el nivel
     const rh = R * (0.55 + 0.45 * limitar(((k.f.db_max ?? k.f.db_prom) - 60) / 30, 0, 1));
-    const fuera = 10000;
-    c.save();
-    c.shadowColor = `rgba(30, 28, 26, ${0.2 * velo})`;
-    c.shadowBlur = R * 0.35 * dpr;
-    c.shadowOffsetX = fuera * dpr;
-    c.beginPath(); c.arc(cx - fuera, cy, rh, 0, Math.PI * 2); c.fill();
-    c.restore();
-    if (!k.brazos.length) {
+    KAMI.halo(c, k, cx, cy, rh * 0.75, rh * 0.75, velo, dpr, { tinte: 0.6 });
+    if (!k.brazos.length && !chico) {
       c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--tinta-2");
       c.font = `12px "IBM Plex Mono", monospace`;
       c.textAlign = "center";
-      c.fillText("silencio: sube la cantidad de alguna especie", cx, cy + R * 0.6);
+      c.fillText("silencio: sube la cantidad de algún tipo de sonido", cx, cy + R * 0.75);
     }
-    CAMPO.dibujarKami(c, { ...k, x: cx, y: cy }, R / 58, 1, tc, { angulos: angulosCuadrantes(k) });
+    CAMPO.dibujarKami(c, { ...k, x: cx, y: cy }, R / 56, 1, tc, { marcado: false });
   }
 
   function dibujar() {
@@ -289,17 +290,18 @@
     }
   }
 
-  function dibujarParecido(k) {
+  function dibujarParecido() {
     const cv = $("mesa-parecido");
-    if (cv) dibujarEn(cv.getContext("2d"), cv, k, null, densidad(k.f.db_prom));
+    if (cv && parecido) dibujarEn(cv.getContext("2d"), cv, parecido, tParecido(), densidad(parecido.f.db_prom), true);
   }
 
   function cuadro(ahora) {
     pedido = null;
     if (ultimo != null) t += Math.min(0.1, (ahora - ultimo) / 1000);
     ultimo = ahora;
-    dibujar();
-    if (visible && !CAMPO.sinMovimiento() && !document.hidden) pedido = requestAnimationFrame(cuadro);
+    if (visible) dibujar();
+    if (visibleParecido) dibujarParecido();
+    if ((visible || visibleParecido) && !CAMPO.sinMovimiento() && !document.hidden) pedido = requestAnimationFrame(cuadro);
     else ultimo = null;
   }
   const arrancar = () => { if (pedido == null) pedido = requestAnimationFrame(cuadro); };
@@ -364,6 +366,8 @@
     crearControles();
     cambio(true);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) arrancar(); }).observe(canvas);
+    new IntersectionObserver(([e]) => { visibleParecido = e.isIntersecting; if (visibleParecido) arrancar(); }).observe($("mesa-resultado"));
+    new ResizeObserver(() => dibujarParecido()).observe($("mesa-resultado"));
     new ResizeObserver(() => { dibujar(); }).observe(canvas);
   }
 

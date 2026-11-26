@@ -94,6 +94,7 @@
     if (!ctx) {
       ctx = new AC();
       entrada = ctx.createGain();
+      entrada.gain.value = 1.1;   // un poco sobre lo original (se probó +30 % y quedó fuerte)
       filtro = ctx.createBiquadFilter();
       filtro.type = "lowpass";
       filtro.Q.value = 0.4;
@@ -120,9 +121,10 @@
     if (!ctx) return;
     const t = ctx.currentTime;
     v = limitar(v, 0, 1);
-    filtro.frequency.setTargetAtTime(9000 * Math.pow(900 / 9000, v), t, 0.25); // 9 kHz → 900 Hz
-    seco.gain.setTargetAtTime(1 - 0.55 * v, t, 0.25);
-    mojado.gain.setTargetAtTime(0.25 + 0.75 * v, t, 0.25);
+    // el cambio es lento (≈1,5 s): al descorrer el velo, el sonido "se abre"
+    filtro.frequency.setTargetAtTime(12000 * Math.pow(700 / 12000, v), t, 0.5); // 12 kHz → 700 Hz
+    seco.gain.setTargetAtTime(1 - 0.55 * v, t, 0.5);
+    mojado.gain.setTargetAtTime(0.2 + 0.8 * v, t, 0.5);
   }
 
   // ---------- Sesión: los sonidos de un kami ----------
@@ -166,7 +168,8 @@
     }));
     if (sesion !== nueva) { cerrar(nueva, 0); return false; }
 
-    nueva.master.gain.setTargetAtTime(deDb(dbGeneral(kami.f.db_prom)), c.currentTime, 0.3);
+    // aparición: rápida al pulsar Escuchar; paulatina (opciones.aparicion, en s) al abrir una ficha
+    nueva.master.gain.setTargetAtTime(deDb(dbGeneral(kami.f.db_prom)), c.currentTime, (opciones.aparicion ?? 1) / 3);
     if (anterior) cerrar(anterior, 0.35); // fundido entre la mezcla anterior y la nueva
     if (pedido == null) pedido = requestAnimationFrame(actualizar);
     return true;

@@ -66,8 +66,14 @@
     kami = k;
     apagadas.clear();
     recorrido = CAMPO.recorrido();
-    if (!recorrido.includes(id)) recorrido = [id];
+    // abierto desde otro lugar (p. ej. desde la comparación): recorre los de su mismo lugar
+    if (!recorrido.includes(id)) recorrido = CAMPO.todos().filter((x) => x.f.lugar === k.f.lugar)
+      .sort((a, b) => a.hora - b.hora).map((x) => x.f.id);
     llenar(k.f);
+    const recien = !dialogo.open;
+    const origen = window.FICHA_ORIGEN && performance.now() - window.FICHA_ORIGEN.t < 1500 ? window.FICHA_ORIGEN : null;
+    window.FICHA_ORIGEN = null;
+    dialogo.classList.toggle("ficha--vuelo", recien && !!origen && !sinMovimiento());
     if (!dialogo.open) {
       dialogo.showModal();
       document.documentElement.classList.add("ficha-abierta");
@@ -78,7 +84,34 @@
     medir();
     dibujar();
     arrancar();
+    if (recien) animarEntrada(origen);
     document.dispatchEvent(new CustomEvent("ficha-abierta", { detail: id }));
+  }
+
+  // ---------- Entrada: el kami viaja desde donde se tocó y los textos llegan desde la derecha ----------
+  function sinMovimiento() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function animarEntrada(origen) {
+    if (sinMovimiento() || !lienzo.animate) return;
+    const curva = "cubic-bezier(.2,.75,.2,1)";
+    if (origen && geo) {
+      const r = lienzo.getBoundingClientRect();
+      const cx = r.left + geo.cx, cy = r.top + geo.cy;
+      const s0 = Math.min(0.7, Math.max(0.08, (origen.r * 1.6) / Math.max(1, geo.R)));
+      lienzo.style.transformOrigin = `${geo.cx}px ${geo.cy}px`;
+      lienzo.animate([
+        { transform: `translate(${origen.x - cx}px, ${origen.y - cy}px) scale(${s0})` },
+        { transform: "none" },
+      ], { duration: 750, easing: curva });
+      const rot = $("ficha-rotulos");
+      rot?.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: 1000, easing: "ease-out" });
+      dialogo.animate([{ backgroundColor: "rgba(236,232,223,0)" }, { backgroundColor: "rgba(236,232,223,1)" }], { duration: 380, easing: "ease-out" });
+    }
+    const textos = [dialogo.querySelector(".ficha__titulo"), dialogo.querySelector(".ficha__nav"), $("ficha-reloj"),
+      ...dialogo.querySelectorAll(".ficha__columna > *")].filter(Boolean);
+    textos.forEach((el, i) => el.animate([
+      { transform: "translateX(3.5rem)", opacity: 0 },
+      { transform: "none", opacity: 1 },
+    ], { duration: 600, delay: 220 + Math.min(i, 6) * 70, easing: curva, fill: "backwards" }));
   }
 
   dialogo.addEventListener("close", () => {
@@ -110,7 +143,8 @@
     $("ficha-n").textContent = numeroLugar(f.lugar);
     $("ficha-lugar").textContent = f.lugar;
     $("ficha-meta").textContent =
-      `${f.id} · ${fecha(f.fecha)} · ${f.hora_inicio}–${f.hora_fin || "?"} · ${f.observador || "s/n"}`;
+      `${f.ciudad ? f.ciudad + " · " : ""}${f.id} · ${fecha(f.fecha)} · ${f.hora_inicio}–${f.hora_fin || "?"} · ${f.observador || "s/n"}` +
+      (f.origen === "reconstruido" ? " · reconstruido (no medido en terreno)" : "");
     const i = recorrido.indexOf(f.id);
     $("ficha-pos").textContent = recorrido.length > 1 ? `${n2(i + 1)} / ${n2(recorrido.length)}` : "";
 
@@ -186,19 +220,10 @@
     const cx = W / 2, cy = H / 2;
     const espacioRotulo = conRotulos ? 12.5 * rem : 1.5 * rem;
     const R = Math.max(4 * rem, Math.min(H / 2 - 1.5 * rem, W / 2 - espacioRotulo - 1 * rem));
-    const sc = R / 58; // el brazo más largo (43) + su cabeza caben en R
+    const sc = R / 56; // el brazo más largo (43) + su cabeza caben en R
 
-    // Ángulos: cada especie en su cuadrante (Personas arriba a la derecha, luego en sentido horario)
-    const porEspecie = {};
-    kami.brazos.forEach(({ s }, i) => (porEspecie[s.categoria] ||= []).push(i));
-    const angulos = [];
-    ORDEN.forEach((e, q) => {
-      const idx = porEspecie[e] || [];
-      const paso = idx.length > 1 ? Math.min(0.34, 1.25 / (idx.length - 1)) : 0;
-      idx.forEach((i, j) => {
-        angulos[i] = -Math.PI / 2 + q * (Math.PI / 2) + Math.PI / 4 + (j - (idx.length - 1) / 2) * paso;
-      });
-    });
+    // Ángulos: los mismos que en el campo (agrupados por especie, con aire entre grupos)
+    const angulos = KAMI.angulos(kami).ang;
 
     // Puntas de los brazos (posición sin animar) para los rótulos
     const puntas = kami.brazos.map(({ s }, i) => {
@@ -267,7 +292,7 @@
 
       grupo.forEach((p, k) => {
         els[k].style.top = ys[k] + "px";
-        geo.guias.push({ x0: p.x, y0: p.y, x1: xRotulo + (lado === "der" ? -0.4 : 0.4) * rem, y1: ys[k] });
+        geo.guias.push({ i: p.i, x0: p.x, y0: p.y, x1: xRotulo + (lado === "der" ? -0.4 : 0.4) * rem, y1: ys[k] });
       });
     }
   }
@@ -280,33 +305,34 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // Velo: halo borroso; su tamaño depende del dB máximo
+    // Velo: halo de los colores de lo que suena (tamaño según dB máx.).
+    // Al descorrer láminas en el mezclador, el halo pierde ese color y se aclara.
     const dbMax = f.db_max ?? f.db_prom;
     const rh = R * (0.55 + 0.45 * limitar((dbMax - 60) / 30, 0, 1));
-    const fuera = 10000;
-    ctx.save();
-    // el velo se aclara al descorrer capas en el mezclador
-    ctx.shadowColor = `rgba(30, 28, 26, ${0.16 * proporcionVelo()})`;
-    ctx.shadowBlur = R * 0.35 * dpr;
-    ctx.shadowOffsetX = fuera * dpr;
-    ctx.beginPath(); ctx.arc(cx - fuera, cy, rh, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    // Líneas guía hacia los rótulos
-    ctx.save();
-    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--tinta-2");
-    ctx.globalAlpha = 0.5;
-    ctx.lineWidth = 0.75;
-    ctx.setLineDash([2, 3]);
-    (geo.guias || []).forEach((g) => {
-      const codo = g.x0 + (g.x1 - g.x0) * 0.55;
-      ctx.beginPath(); ctx.moveTo(g.x0, g.y0); ctx.lineTo(codo, g.y1); ctx.lineTo(g.x1, g.y1); ctx.stroke();
-    });
-    ctx.restore();
+    const p = proporcionVelo();
+    KAMI.halo(ctx, kami, cx, cy, rh * 0.75, rh * 0.75, 0.25 + 0.75 * p, dpr, { apagadas, tinte: 0.7 });
 
     const quieto = CAMPO.sinMovimiento();
     const tc = quieto ? null : CAMPO.tiempo() % CAMPO.CICLO;
-    CAMPO.dibujarKami(ctx, { ...kami, x: cx, y: cy }, sc, 1, tc, { angulos, apagadas });
+    const puntas = CAMPO.dibujarKami(ctx, { ...kami, x: cx, y: cy }, sc, 1, tc, {
+      apagadas, marcado: false,
+    }) || [];
+
+    // Líneas guía: de la punta (que se mueve al girar) a su rótulo
+    ctx.save();
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--tinta-2");
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 0.75;
+    ctx.setLineDash([2, 3]);
+    (geo.guias || []).forEach((g) => {
+      const pt = puntas[g.i] || { x: g.x0, y: g.y0 };
+      const codo = pt.x + (g.x1 - pt.x) * 0.55;
+      ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.lineTo(codo, g.y1); ctx.lineTo(g.x1, g.y1); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.setLineDash([2, 3]);
+    });
+    ctx.restore();
 
     const reloj = $("ficha-reloj");
     if (quieto) reloj.textContent = "";

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Visualización interactiva del paisaje sonoro del Barrio Puerto de Valparaíso. Taller de Diseño de Servicios 2026, Grupo 2.">
-  <title>Halos Sonoros en la Ciudad Puerto</title>
+  <meta name="description" content="Visualización interactiva del paisaje sonoro de Valparaíso y Buenos Aires: Kamis Sonoros de las Ciudades Puerto. Taller de Diseño de Servicios 2026, Grupo 2.">
+  <title>Kamis Sonoros de las Ciudades Puerto</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,17 +14,30 @@
 
   <link rel="stylesheet" href="css/style.css">
   <script src="js/script.js" defer></script>
+  <script src="js/kami.js" defer></script>
   <script src="js/campo.js" defer></script>
   <script src="js/ficha.js" defer></script>
   <script src="js/motor-audio.js" defer></script>
   <script src="js/mezclador.js" defer></script>
   <script src="js/mesa.js" defer></script>
+  <script src="js/explorador.js" defer></script>
+  <script src="js/anclaje.js" defer></script>
+  <script src="js/portada.js" defer></script>
+  <script src="js/diagrama.js" defer></script>
+  <script src="js/comparar.js" defer></script>
 </head>
 
-<body>
-  <!-- Barra fija: enlace permanente entre las dos páginas -->
+<body class="pagina-vis">
+  <!-- Barra fija: enlace entre las dos páginas + en qué paso del recorrido estás -->
   <header class="barra">
-    <a class="barra__marca" href="index.html">Halos Sonoros <span>· Barrio Puerto</span></a>
+    <a class="barra__marca" href="index.html">Kamis Sonoros <span>· Ciudades Puerto</span></a>
+    <nav class="barra__pasos mono" aria-label="Recorrido">
+      <a href="#mezcla" data-paso="mezcla"><b>01</b><span>Arma</span></a>
+      <i aria-hidden="true"></i>
+      <a href="#lugares" data-paso="lugares"><b>02</b><span>Lugares</span></a>
+      <i aria-hidden="true"></i>
+      <a href="#dos-puertos" data-paso="dos-puertos"><b>03</b><span>Comparar</span></a>
+    </nav>
     <nav class="barra__nav" aria-label="Páginas">
       <a href="index.html" aria-current="page">Visualización</a>
       <a href="proyecto.html">Proyecto</a>
@@ -32,183 +45,166 @@
   </header>
 
   <main>
-    <!-- 1 · Portada -->
-    <section class="lamina portada" id="portada">
-      <div>
-        <h1 class="display portada__titulo">Halos Sonoros<small>en la Ciudad Puerto</small></h1>
+    <!-- Portada -->
+    <section class="portada" id="portada">
+      <!-- Adorno: los 46 momentos reales, rotando entre constelación, curvas y puerto (js/portada.js) -->
+      <canvas class="portada__lienzo" id="portada-lienzo" aria-hidden="true"></canvas>
+
+      <div class="portada__texto">
+        <p class="etiqueta portada__sobre">Valparaíso y Buenos Aires · <span data-dato="fichas">··</span> momentos · <span data-dato="sonidos">··</span> sonidos · <span data-dato="lugares">··</span> lugares</p>
+        <h1 class="display portada__titulo">Kamis Sonoros<small>de las Ciudades Puerto</small></h1>
         <p class="portada__frase">
-          Cada lugar tiene un halo, un sentir, un espíritu hecho de lo que suena en él.
-          En el Barrio Puerto ese espíritu está cubierto por un velo de motores, voces y máquinas.
-          Registramos <span class="portada__dato" data-dato="fichas">··</span> momentos.
-          Esto es lo que habita detrás.
+          Cada lugar tiene un halo, un sentir, un espíritu hecho de los distintos componentes que suenan en él.
+          Registramos <span class="portada__dato" data-dato="fichas-vp">··</span> momentos.
+          Esto es lo que habita detrás de aquel velo.
         </p>
-      </div>
-
-      <!-- 鎮守の神 ↔ Genius Loci: dos capas en la misma celda que se funden con desenfoque -->
-      <div class="kami-vertical" role="img" aria-label="鎮守の神, Chinju no Kami: deidad protectora de un lugar. Genius Loci: espíritu del lugar.">
-        <div class="kami-vertical__capa kami-vertical__capa--a" aria-hidden="true">
-          <span class="kami-vertical__kanji" lang="ja">鎮守の神</span>
-          <span class="kami-vertical__glosa mono">Chinju no Kami<br>deidad protectora de un lugar</span>
-        </div>
-        <div class="kami-vertical__capa kami-vertical__capa--b" aria-hidden="true">
-          <span class="kami-vertical__latin" lang="la">Genius Loci</span>
-          <span class="kami-vertical__glosa mono">Genius Loci<br>espíritu del lugar</span>
+        <div class="portada__acciones">
+          <a class="boton" href="#lugares">Ir directo a los lugares</a>
         </div>
       </div>
 
-      <!-- Anticipo: los kamis reales, tenues, en su posición del campo (hora × dB) -->
-      <a class="anticipo" href="#acercamiento" aria-label="Bajar al acercamiento">
-        <svg id="anticipo-svg" aria-hidden="true"></svg>
-        <span class="anticipo__bajar etiqueta">Bajar ↓</span>
+      <!-- Firma: el nombre del enfoque, discreto. El fundamento está en proyecto.html -->
+      <a class="firma" href="proyecto.html#genius-loci" title="¿Por qué «kamis»? Leer el fundamento">
+        <span class="firma__kanji" lang="ja">鎮守の神</span>
+        <span class="firma__glosa mono">genius loci<br>leer el fundamento →</span>
       </a>
+
+      <!-- Cómo funciona: los tres pasos, en una línea cada uno -->
+
+      <ol class="recorrido" aria-label="Cómo funciona">
+        <li><a href="#mezcla"><b class="display">01</b><span><strong>Arma</strong> un momento con capas de sonido y descubre dónde suena así.</span></a></li>
+        <li><a href="#lugares"><b class="display">02</b><span><strong>Recorre los lugares</strong>: de los dos puertos a un lugar y a cada momento.</span></a></li>
+        <li><a href="#dos-puertos"><b class="display">03</b><span><strong>Compara</strong> Valparaíso con Buenos Aires.</span></a></li>
+      </ol>
     </section>
 
-    <!-- 2 · El acercamiento (narrativa breve) -->
-    <section class="lamina acercamiento" id="acercamiento">
-      <div class="lamina__rotulo"><span class="etiqueta">Lámina 01 · El acercamiento</span></div>
-      <h2>El acercamiento</h2>
-
-      <div class="bloques">
-        <article class="bloque revelar">
-          <span class="bloque__n etiqueta">1 / 5</span>
-          <h3>Genius Loci</h3>
-          <p>Para los romanos, cada lugar tenía un espíritu protector propio. En el siglo XX la arquitectura recuperó la idea (Christian Norberg-Schulz) para hablar del carácter de un sitio: aquello que hace que un lugar sea ese lugar y no otro.</p>
-        </article>
-        <article class="bloque revelar">
-          <span class="bloque__n etiqueta">2 / 5</span>
-          <h3><span lang="ja" class="kanji">鎮守の神</span> · Chinju no Kami</h3>
-          <p>En Japón, la deidad que protege una localidad, ligada a un santuario y a su bosque. No está en todas partes: pertenece a un lugar y lo cuida.</p>
-        </article>
-        <article class="bloque revelar">
-          <span class="bloque__n etiqueta">3 / 5</span>
-          <h3>Por qué en el sonido</h3>
-          <p>Ese espíritu casi nunca se ve; se siente. Lo que suena en un lugar dice quién lo habita: el mar, las voces, los motores, las grúas. En el Barrio Puerto esos sonidos se superponen como un velo que cambia según la hora y el espacio, y que decide si las personas se quedan o siguen de largo.</p>
-        </article>
-        <article class="bloque revelar">
-          <span class="bloque__n etiqueta">4 / 5</span>
-          <h3>Qué se registró</h3>
-          <p><span data-dato="periodo">En 2026</span>, el Grupo 2 del Taller de Diseño de Servicios (e[ad] PUCV) observó cuatro lugares del Barrio Puerto. En cada registro anotamos cada sonido escuchado, su tipo, su intensidad y su ritmo, y medimos el nivel con una aplicación de decibeles. Cada kami de esta página nace de uno de esos registros.</p>
-        </article>
-        <article class="bloque revelar">
-          <span class="bloque__n etiqueta">5 / 5</span>
-          <h3>Cómo recorrerla</h3>
-          <p>Mira el campo: cada kami es un momento. Toca uno para conocer los sonidos que lo forman y lo que vio quien estuvo ahí. Dentro, descorre el velo capa por capa y escucha qué queda.</p>
-        </article>
+    <!-- Lectura: cómo se lee una figura (una sola vez, sirve para los tres pasos) -->
+    <section class="lectura" id="lectura" aria-labelledby="lectura-titulo">
+      <div class="lectura__cabeza">
+        <p class="etiqueta">Antes de empezar · cómo se lee una figura</p>
+        <h2 id="lectura-titulo" class="lectura__titulo">Cada figura es un momento de 10 minutos.<br>Su cuerpo son los sonidos que se oyeron; su halo, el velo que los cubría.</h2>
       </div>
-
-      <!-- Los lugares, del mar hacia el interior: un punto por cada sonido anotado -->
-      <div class="registro revelar">
-        <p class="etiqueta registro__titulo">
-          Registro · <span data-dato="fichas">··</span> momentos · <span data-dato="sonidos">··</span> sonidos · un punto por sonido
-        </p>
-        <ol class="lugares-franja" id="lugares-franja"></ol>
-      </div>
+      <ul class="lectura__claves">
+        <li><canvas data-muestra="Personas" aria-hidden="true"></canvas><b>Personas</b><span>racimo que respira</span></li>
+        <li><canvas data-muestra="Tránsito" aria-hidden="true"></canvas><b>Tránsito</b><span>masa que estalla</span></li>
+        <li><canvas data-muestra="Máquinas" aria-hidden="true"></canvas><b>Máquinas</b><span>láminas que vibran</span></li>
+        <li><canvas data-muestra="Naturaleza" aria-hidden="true"></canvas><b>Naturaleza</b><span>partículas que derivan</span></li>
+        <li class="lectura__regla">
+          <svg viewBox="0 0 64 40" aria-hidden="true"><line x1="6" y1="30" x2="22" y2="22" stroke="currentColor"/><line x1="6" y1="30" x2="54" y2="8" stroke="currentColor"/><circle cx="6" cy="30" r="3" fill="currentColor"/></svg>
+          <b>Brazo</b><span>uno por sonido · más largo, más intenso (1–5)</span>
+        </li>
+        <li class="lectura__regla">
+          <svg viewBox="0 0 64 40" aria-hidden="true"><line x1="4" y1="12" x2="60" y2="12" stroke="currentColor"/><line x1="4" y1="20" x2="60" y2="20" stroke="currentColor" stroke-dasharray="5 3"/><line x1="4" y1="28" x2="60" y2="28" stroke="currentColor" stroke-dasharray="2 2"/></svg>
+          <b>Ritmo</b><span>continuo · intermitente · puntual</span>
+        </li>
+      </ul>
     </section>
 
-    <!-- 3 · Campo de kamis (propuesta B) -->
-    <section class="lamina" id="campo">
-      <div class="lamina__rotulo"><span class="etiqueta">Lámina 02 · El campo</span></div>
-
-      <div class="campo">
-        <aside class="campo__lectura">
-          <p class="etiqueta">Cómo se lee</p>
-          <p class="solo-campo">Cada kami es un momento de 10 minutos. Más alto, más fuerte sonaba. Su cuerpo son los sonidos que se oyeron; su halo, el velo que los cubría.</p>
-          <p class="solo-velos">Cada kami es un momento de 10 minutos. Su cuerpo son los sonidos que se oyeron.</p>
-          <p class="etiqueta">Especies</p>
-          <ul class="especies leyenda mono">
-            <li><canvas data-muestra="Personas" width="40" height="16"></canvas>Personas</li>
-            <li><canvas data-muestra="Tránsito" width="40" height="16"></canvas>Tránsito</li>
-            <li><canvas data-muestra="Máquinas" width="40" height="16"></canvas>Máquinas</li>
-            <li><canvas data-muestra="Naturaleza" width="40" height="16"></canvas>Naturaleza</li>
-          </ul>
-
-          <p class="etiqueta">Patrón</p>
-          <ul class="leyenda mono">
-            <li><svg width="40" height="16" aria-hidden="true"><line x1="2" y1="8" x2="38" y2="8" stroke="currentColor" stroke-width="1.5"/></svg>continuo</li>
-            <li><svg width="40" height="16" aria-hidden="true"><line x1="2" y1="8" x2="38" y2="8" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3"/></svg>intermitente</li>
-            <li><svg width="40" height="16" aria-hidden="true"><line x1="2" y1="8" x2="38" y2="8" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/></svg>puntual</li>
-          </ul>
-
-          <p class="etiqueta">Brazo y velo</p>
-          <p class="campo__nota mono solo-campo">Un brazo por sonido; más largo, más intenso (1–5). El velo va del dB mínimo al máximo del momento y se recorta en los bordes del campo (50–80 dB).</p>
-          <p class="campo__nota mono solo-velos">Un brazo por sonido; más largo, más intenso (1–5).<br><br>
-            Escena de velos: cada lugar es un campo de curvas de nivel. Más curvas, más fuerte en promedio (una cada 3 dB sobre 50). Curvas más apretadas, lugar más inestable (mayor diferencia entre mín. y máx.).<br><br>
-            Sus kamis flotan dentro, sin ejes: giran alrededor del centro según la hora, como un reloj desde las 09:30 arriba, y están más cerca del centro cuanto más fuerte sonaban.</p>
-        </aside>
-
-        <div class="campo__principal">
-          <!-- Botones 01–04: los genera script.js desde los datos -->
-          <div class="campo__barra">
-            <div class="lugares" id="filtro-lugares" role="group" aria-label="Filtrar por lugar"></div>
-            <!-- Reloj del registro: 20 s en pantalla = 10 min en terreno -->
-            <div class="campo__reloj mono">
-              <span id="campo-minuto" aria-live="off">00:00 / 10:00</span>
-              <button class="lugar-btn" type="button" id="campo-pausa" aria-pressed="false">Pausa</button>
-              <button class="lugar-btn" type="button" id="campo-modo" aria-pressed="false">Escena de velos ⇄</button>
-            </div>
-          </div>
-          <div class="campo__marco">
-            <div class="campo__lienzo" id="campo-lienzo">
-              <canvas id="campo-canvas" role="img" aria-label="Campo de kamis: cada momento registrado ubicado según su hora (eje horizontal) y su nivel promedio de decibeles (eje vertical)."></canvas>
-              <div class="campo__etiqueta mono" id="campo-etiqueta" hidden></div>
-            </div>
-          </div>
-          <!-- Lista para lectores de pantalla (los mismos datos que el dibujo) -->
-          <ul class="solo-lector" id="campo-lista"></ul>
+    <!-- ============ 01 · Arma un momento ============ -->
+    <section class="paso" id="mezcla" aria-labelledby="paso1-titulo">
+      <header class="paso__cabeza">
+        <span class="paso__n display" aria-hidden="true">01</span>
+        <div>
+          <h2 class="paso__titulo display" id="paso1-titulo">Arma un momento</h2>
+          <p class="paso__bajada">Elige cuántos sonidos de cada tipo, qué tan fuertes y con qué ritmo. Tu figura se dibuja y suena con las mismas reglas que los momentos registrados, y debajo aparece el momento registrado que más se le parece.</p>
+          <p class="paso__nota mono">Audio referencial (Félix Blume y Freesound), volúmenes estimados. Ningún momento es idéntico a tu mezcla: se muestra el más cercano.</p>
         </div>
-      </div>
-      <!-- Ficha (etapa 5) y mezclador (etapa 6) se abrirán desde un clic en un kami. -->
-    </section>
-
-    <!-- 4 · Mesa de mezcla: el usuario arma su kami y se compara con los registrados -->
-    <section class="lamina" id="mesa">
-      <div class="lamina__rotulo"><span class="etiqueta">Lámina 03 · La mesa de mezcla</span></div>
-      <h2>Mezcla tu kami</h2>
-      <p class="mesa__intro">Arma un momento del Barrio Puerto con tus propias capas de sonido: cuántos sonidos de cada especie, qué tan fuertes y con qué ritmo. Mientras mezclas, buscamos entre los <span data-dato="fichas">··</span> momentos registrados el que más se le parece.</p>
+      </header>
 
       <div class="mesa">
-        <div class="mesa__kami">
-          <canvas id="mesa-canvas" role="img" aria-label="Tu kami, dibujado con las mismas reglas que los kamis registrados"></canvas>
-          <p class="mono mesa__reloj" id="mesa-reloj"></p>
-          <button class="ficha__mezclar" type="button" id="mesa-sonar" aria-pressed="false">▶ Escuchar tu mezcla</button>
-          <p class="mono mezclador__nota" id="mesa-estado"></p>
+        <div class="mesa__kami panel">
+          <span class="panel__rotulo etiqueta">Tu momento</span>
+          <canvas id="mesa-canvas" role="img" aria-label="Tu momento, dibujado con las mismas reglas que los registrados"></canvas>
+          <p class="mono mesa__pista"><span id="mesa-reloj"></span></p>
+          <button class="boton boton--lleno" type="button" id="mesa-sonar" aria-pressed="false">▶ Escuchar tu mezcla</button>
+          <p class="mono nota" id="mesa-estado"></p>
         </div>
 
         <div class="mesa__controles">
-          <div class="mesa__nivel">
+          <div class="mesa__nivel panel">
             <label class="etiqueta" for="mesa-db">Nivel del lugar · <output id="mesa-db-valor">65 dB</output></label>
             <input type="range" id="mesa-db" min="50" max="80" step="1" value="65">
-            <p class="mono mezclador__nota">Más fuerte, más denso el velo: el sonido se oye más lejano y difuso.</p>
+            <div class="mesa__escala mono" aria-hidden="true"><span>50 dB · calmo</span><span>80 dB · ensordecedor</span></div>
           </div>
           <div class="mesa__especies" id="mesa-especies"></div>
-          <button class="lugar-btn" type="button" id="mesa-azar">Mezcla al azar</button>
+          <button class="boton" type="button" id="mesa-azar">Mezcla al azar</button>
+          <!-- Dónde suena así: el momento registrado más parecido (casilla pequeña) -->
+          <div class="parecido-caja panel" id="mesa-resultado" aria-live="polite"></div>
         </div>
       </div>
-
-      <div class="mesa__resultado" id="mesa-resultado" aria-live="polite"></div>
-
-      <p class="mono mezclador__aviso mesa__aviso">
-        Audio referencial: grabaciones de Valparaíso (Félix Blume) y de Freesound, procesadas para sonar como detrás de un velo.
-        Los volúmenes son estimados. La comparación busca el momento registrado más cercano; ninguno es idéntico a tu mezcla.
-      </p>
     </section>
 
-    <!-- 5 · Créditos -->
-    <section class="lamina" id="creditos">
-      <div class="lamina__rotulo"><span class="etiqueta">Lámina 04 · Créditos</span></div>
-      <p class="mono">
-        Datos: Grupo 2, Taller de Diseño de Servicios 2026, e[ad] PUCV ·
-        <span data-dato="fichas">··</span> registros · <span data-dato="sonidos">··</span> sonidos anotados ·
-        <span data-dato="lugares">··</span> lugares.<br>
-        Visualización: Mateo Mackay.
-      </p>
-      <p class="etiqueta creditos__titulo">Sonidos (referenciales, procesados en la página)</p>
-      <ul class="creditos-audio mono" id="creditos-audio"></ul>
-      <p class="mono mezclador__nota">«M-retroceso» se sintetiza en el código. CC0: dominio público · CC BY: atribución requerida.</p>
+    <!-- ============ 02 · Los lugares (vista por capas) ============ -->
+    <section class="paso paso--ancho" id="lugares" aria-labelledby="paso2-titulo">
+      <header class="paso__cabeza">
+        <span class="paso__n display" aria-hidden="true">02</span>
+        <div>
+          <h2 class="paso__titulo display" id="paso2-titulo">Los lugares</h2>
+          <p class="paso__bajada">Los dos puertos, uno al lado del otro. Entra a una ciudad, luego a un lugar: sus momentos se ordenan por hora y por qué tan fuerte sonaban. Cada figura se mueve según su momento: respira más rápido cuanto más fuerte sonaba, a tirones si el nivel cambiaba mucho, y se desplaza más cuanta más gente y autos pasaban.</p>
+          <!-- Explicación de la capa actual (cambia al entrar a una ciudad o a un lugar) -->
+          <div class="explorador__texto">
+            <p class="explorador__pista" id="explorador-pista"></p>
+            <p class="lugar-resumen explorador__resumen" id="explorador-resumen" aria-live="polite" hidden></p>
+          </div>
+        </div>
+        <!-- Anatomía de un kami (ejemplo inventado): js/diagrama.js -->
+        <figure class="paso__diagrama">
+          <figcaption class="paso__diagrama-nota mono">Kami de ejemplo</figcaption>
+          <canvas id="diagrama-kami" role="img" aria-label="Diagrama de un kami de ejemplo: el núcleo es el momento; cada brazo es un sonido, con la punta según su tipo (personas, tránsito, máquinas, naturaleza); más largo es más intenso; el trazo indica el ritmo; el halo es el velo."></canvas>
+        </figure>
+      </header>
+
+      <div class="explorador" id="explorador" tabindex="-1">
+        <div class="explorador__barra">
+          <button class="boton boton--chico" type="button" id="explorador-pausa" aria-pressed="false">Pausa</button>
+        </div>
+        <div class="explorador__lienzo">
+          <canvas role="img" aria-label="Vista por capas de los lugares: las dos ciudades, sus lugares y sus momentos."></canvas>
+          <div class="campo__etiqueta mono" id="explorador-etiqueta" hidden></div>
+        </div>
+        <div class="explorador__pie">
+          <nav class="explorador__migas mono" aria-label="Dónde estás"><ol id="explorador-ruta"></ol></nav>
+          <button class="boton explorador__tabla" type="button" id="explorador-tabla" aria-pressed="false" hidden>☰ Ordenar como tabla</button>
+          <button class="boton boton--lleno explorador__volver" type="button" id="explorador-volver" hidden>← Volver</button>
+        </div>
+        <ul class="solo-lector" id="explorador-accesos"></ul>
+      </div>
+    </section>
+
+    <!-- ============ 04 · Dos puertos ============ -->
+    <section class="paso" id="dos-puertos" aria-labelledby="paso4-titulo">
+      <header class="paso__cabeza">
+        <span class="paso__n display" aria-hidden="true">03</span>
+        <div>
+          <h2 class="paso__titulo display" id="paso4-titulo">Dos puertos</h2>
+          <p class="paso__bajada">Las mismas fichas, usadas en Valparaíso y en Buenos Aires. Aquí se ponen lado a lado: cuánto se registró, qué tan fuerte sonaba, qué se oía y cómo se sintió.</p>
+        </div>
+      </header>
+      <div class="dos" id="comparar"></div>
+    </section>
+
+    <!-- Créditos -->
+    <section class="creditos-vis" id="creditos">
+      <div>
+        <p class="etiqueta">Créditos</p>
+        <p class="mono">
+          Datos: Grupo 2, Taller de Diseño de Servicios 2026, e[ad] PUCV ·
+          <span data-dato="fichas">··</span> registros (<span data-dato="fichas-vp">··</span> en Valparaíso, <span data-dato="fichas-ba">··</span> en Buenos Aires, de ellos <span data-dato="reconstruidos-ba">··</span> reconstruidos) ·
+          <span data-dato="sonidos">··</span> sonidos anotados · <span data-dato="lugares">··</span> lugares.<br>
+          Buenos Aires: registros tomados con la app de fichas del grupo; referencias de ruido del Mapa Estratégico de Ruido de la Ciudad (2006), la Ley 1.540 y la OMS.<br>
+          Visualización: Mateo Mackay.
+        </p>
+        <a class="boton" href="proyecto.html">Cómo se hizo y por qué →</a>
+      </div>
+      <details class="creditos-vis__audio">
+        <summary class="etiqueta">Sonidos (referenciales, procesados en la página)</summary>
+        <ul class="creditos-audio mono" id="creditos-audio"></ul>
+        <p class="mono nota">«M-retroceso» se sintetiza en el código. CC0: dominio público · CC BY: atribución requerida.</p>
+      </details>
     </section>
   </main>
 
-  <!-- Nivel 2 · Ficha de un kami (se abre al tocar un kami en el campo) -->
+  <!-- Ficha de un momento (se abre al tocar una figura, desde el paso 02 o el 03) -->
   <dialog class="ficha" id="ficha" aria-labelledby="ficha-lugar">
     <header class="ficha__cabeza">
       <div class="ficha__titulo">
@@ -218,17 +214,18 @@
           <p class="mono ficha__meta" id="ficha-meta"></p>
         </div>
       </div>
-      <nav class="ficha__nav mono" aria-label="Recorrer kamis">
-        <button class="lugar-btn" type="button" id="ficha-ant" aria-label="Kami anterior">←</button>
-        <span id="ficha-pos"></span>
-        <button class="lugar-btn" type="button" id="ficha-sig" aria-label="Kami siguiente">→</button>
-        <button class="lugar-btn" type="button" id="ficha-cerrar">Cerrar ✕</button>
+      <nav class="ficha__nav mono" aria-label="Recorrer momentos">
+        <div class="ficha__pasar">
+          <button class="boton" type="button" id="ficha-ant" aria-label="Momento anterior">← Anterior</button>
+          <span id="ficha-pos"></span>
+          <button class="boton" type="button" id="ficha-sig" aria-label="Momento siguiente">Siguiente →</button>
+        </div>
+        <button class="boton boton--lleno ficha__volver" type="button" id="ficha-cerrar">← Volver</button>
       </nav>
     </header>
 
     <div class="ficha__cuerpo">
-      <!-- El kami abierto: brazos separados en cuadrantes por especie -->
-      <section class="ficha__kami" aria-label="El kami abierto">
+      <section class="ficha__kami" aria-label="El momento abierto">
         <div class="ficha__lienzo" id="ficha-lienzo">
           <canvas id="ficha-canvas" aria-hidden="true"></canvas>
           <div id="ficha-rotulos"></div>
@@ -244,6 +241,9 @@
           <p class="mono ficha__conteos" id="ficha-conteos"></p>
         </section>
 
+        <!-- Entrada al mezclador, arriba: es la acción principal -->
+        <button class="boton boton--lleno boton--grande" type="button" id="ficha-mezclar">Descorrer el velo →</button>
+
         <section>
           <p class="etiqueta">Lo que sonó</p>
           <ol class="ficha__sonidos mono" id="ficha-sonidos"></ol>
@@ -255,44 +255,41 @@
         </section>
 
         <p class="mono ficha__revision" id="ficha-revision" hidden></p>
-
-        <!-- Entrada al nivel 3 -->
-        <button class="ficha__mezclar" type="button" id="ficha-mezclar">Descorrer el velo →</button>
       </div>
 
-      <!-- Nivel 3 · Mezclador: una lámina translúcida por especie -->
+      <!-- Mezclador: una lámina translúcida por especie -->
       <div class="ficha__datos mezclador" id="ficha-mezclador" hidden>
         <section>
           <h3 class="mezclador__titulo display">Descorrer el velo</h3>
-          <p class="mezclador__intro">Cada lámina es una especie de sonido de este momento. Descórrela para silenciarla y mira qué queda detrás del velo.</p>
+          <p class="mezclador__intro">Cada lámina es un tipo de sonido de este momento. Descórrela para silenciarla y mira qué queda detrás del velo.</p>
         </section>
 
         <section>
           <p class="etiqueta">Láminas</p>
-          <div class="laminas" id="mezclador-laminas" role="group" aria-label="Capas de sonido por especie"></div>
+          <div class="laminas" id="mezclador-laminas" role="group" aria-label="Capas de sonido por tipo"></div>
         </section>
 
         <section>
           <p class="etiqueta">Velo</p>
           <div class="velo-medidor" aria-hidden="true"><div id="mezclador-velo-barra"></div></div>
-          <p class="mono mezclador__nota" id="mezclador-velo"></p>
+          <p class="mono nota" id="mezclador-velo"></p>
         </section>
 
         <section>
           <p class="etiqueta">Escuchar</p>
-          <button class="ficha__mezclar" type="button" id="mezclador-sonar" aria-pressed="false">▶ Escuchar</button>
-          <p class="mono mezclador__nota" id="mezclador-estado"></p>
-          <p class="mono mezclador__nota" id="mezclador-volumen"></p>
+          <button class="boton boton--lleno" type="button" id="mezclador-sonar" aria-pressed="false">▶ Escuchar</button>
+          <p class="mono nota" id="mezclador-estado"></p>
+          <p class="mono nota" id="mezclador-volumen"></p>
         </section>
 
-        <p class="mono mezclador__aviso">
+        <p class="mono aviso">
           Audio referencial: grabaciones de Valparaíso (Félix Blume) y de Freesound, no registradas en estos momentos.
           Los volúmenes son estimados a partir de la intensidad percibida (1–5); los dB son del ambiente total.
         </p>
 
         <div class="mezclador__acciones">
-          <button class="lugar-btn" type="button" id="mezclador-volver">← Volver a la ficha</button>
-          <button class="lugar-btn" type="button" id="mezclador-mesa">Llevar este kami a la mesa de mezcla →</button>
+          <button class="boton" type="button" id="mezclador-volver">← Volver a la ficha</button>
+          <button class="boton" type="button" id="mezclador-mesa">Usar este momento como mezcla (paso 01) →</button>
         </div>
       </div>
       </div>
@@ -300,7 +297,7 @@
   </dialog>
 
   <footer class="pie mono">
-    <span>Taller de Diseño de Servicios 2026 · Grupo 2</span>
+    <span>Taller de Diseño de Servicios 2026 · Grupo 2 · Mateo Mackay</span>
     <a href="proyecto.html">Cómo se hizo →</a>
   </footer>
 </body>
