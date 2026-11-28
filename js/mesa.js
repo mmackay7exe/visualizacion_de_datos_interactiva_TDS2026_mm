@@ -194,6 +194,11 @@
   const cercania = (d) =>
     d < 0.12 ? "Muy parecido a tu mezcla" : d < 0.3 ? "Se parece a tu mezcla" : "Es el más cercano, aunque suena distinto";
 
+  // ¿alguien movió algo en la mesa? (la mesa ahora es el último paso)
+  let mesaTocada = false;
+  document.querySelector("#mezcla .mesa")?.addEventListener("input", () => { if (!mesaTocada) { mesaTocada = true; comparar(); } }, true);
+  document.getElementById("mesa-azar")?.addEventListener("click", () => { mesaTocada = true; }, true);
+
   function comparar() {
     const yo = rasgosMesa();
     const orden = rasgos.map((x) => ({ ...x, d: distancia(yo, x.r) })).sort((a, b) => a.d - b.d);
@@ -203,7 +208,8 @@
   function mostrarResultado(mejor, otros, yo) {
     if (!mejor) return;
     const f = mejor.k.f;
-    document.dispatchEvent(new CustomEvent("mezcla-cambio", { detail: { db: yo.db, id: f.id } }));
+    // los lugares marcan "el más parecido a tu mezcla" solo cuando alguien ya tocó la mesa
+    if (mesaTocada) document.dispatchEvent(new CustomEvent("mezcla-cambio", { detail: { db: yo.db, id: f.id } }));
     const rango = f.db_min != null && f.db_max != null ? ` (${fmt(f.db_min)}–${fmt(f.db_max)})` : "";
     const filas = ORDEN.map((e) => {
       const t = yo[e], r = mejor.r[e];
@@ -212,16 +218,16 @@
     }).join("");
     $("mesa-resultado").innerHTML = `
       <div class="parecido">
-        <canvas id="mesa-parecido" role="img" aria-label="Figura del momento ${f.id}"></canvas>
+        <canvas id="mesa-parecido" role="img" aria-label="Figura del momento ${esc(nombreMomento(f))}"></canvas>
         <div class="parecido__texto">
           <p class="etiqueta">Dónde suena así · ${cercania(mejor.d).toLowerCase()}</p>
-          <p class="parecido__ficha"><span class="mono">Ficha</span> <b class="display">${esc(f.id)}</b></p>
-          <p class="parecido__lugar"><b>${numeroLugar(f.lugar)} ${esc(f.lugar)}</b></p>
-          <p class="mono parecido__meta">${f.ciudad} · ${f.hora_inicio} · ${fmt(f.db_prom)} dB${rango}${f.origen === "reconstruido" ? " · reconstruido" : ""}</p>
+          <p class="parecido__ficha"><b class="display">${esc(f.lugar)}</b></p>
+          <p class="parecido__lugar"><b>${fechaCorta(f.fecha)} | ${f.hora_inicio}</b></p>
+          <p class="mono parecido__meta">${f.ciudad} · ${fmt(f.db_prom)} dB${rango}${f.origen === "reconstruido" ? " · reconstruido" : ""}</p>
           ${f.situacion_destacada ? `<p class="parecido__voz">«${esc(f.situacion_destacada)}»</p>` : ""}
           <div class="parecido__acciones">
             <button class="boton boton--lleno boton--chico" type="button" data-abrir="${f.id}">Abrir este momento</button>
-            ${otros.map((o) => `<button class="boton boton--chico" type="button" data-abrir="${o.k.f.id}">o ${numeroLugar(o.k.f.lugar)} ${esc(o.k.f.lugar)} ${o.k.f.hora_inicio}${o.k.f.ciudad === "Buenos Aires" ? " · BA" : ""}</button>`).join("")}
+            ${otros.map((o) => `<button class="boton boton--chico" type="button" data-abrir="${o.k.f.id}">o ${esc(nombreMomento(o.k.f))}</button>`).join("")}
           </div>
         </div>
       </div>`;

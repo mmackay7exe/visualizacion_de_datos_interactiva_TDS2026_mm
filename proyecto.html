@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Fundamento del proyecto Kamis Sonoros de las Ciudades Puerto: Genius Loci, trabajo de terreno, datos y decisiones de diseño.">
+  <meta name="description" content="Cómo se hizo Kamis Sonoros de las Ciudades Puerto: la idea, el terreno en Valparaíso y Buenos Aires, los datos, las decisiones y el proceso.">
   <title>Proyecto · Kamis Sonoros</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,6 +14,7 @@
 
   <link rel="stylesheet" href="css/style.css">
   <script src="js/script.js" defer></script>
+  <script src="js/kanji.js" defer></script>
 </head>
 
 <body class="pagina-proyecto">
@@ -25,246 +26,260 @@
     </nav>
   </header>
 
-  <main>
-    <!-- Inicio -->
-    <section class="lamina" id="inicio">
-      <div class="lamina__rotulo"><span class="etiqueta">El proyecto</span></div>
-      <h1 class="display proyecto__titulo">Cómo se hizo</h1>
-      <p class="texto proyecto__bajada">
-        El fundamento de la visualización: de dónde viene la idea, qué se registró en terreno,
-        cómo se construyeron los datos y por qué se ven como se ven.
-      </p>
-      <ol class="indice">
-        <li><a href="#genius-loci"><b>01</b>Genius Loci · <span lang="ja" class="kanji">鎮守の神</span></a></li>
-        <li><a href="#pregunta"><b>02</b>La pregunta</a></li>
-        <li><a href="#terreno"><b>03</b>El trabajo de terreno</a></li>
-        <li><a href="#datos"><b>04</b>Cómo se construyeron los datos</a></li>
-        <!-- INACTIVAS hasta revisarlas: para mostrarlas, quitar "hidden" aquí y en sus secciones,
-             y devolver el número 07 a Créditos (aquí y en su rótulo). -->
-        <li hidden><a href="#decisiones"><b>05</b>Decisiones de diseño</a></li>
-        <li hidden><a href="#referencias"><b>06</b>Referencias</a></li>
-        <li><a href="#creditos"><b>05</b>Créditos</a></li>
+  <main class="pr-main">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="halo"><stop offset="0" stop-color="#c9a6ad" stop-opacity=".55"/><stop offset="1" stop-color="#c9a6ad" stop-opacity="0"/></radialGradient></defs></svg>
+
+  <!-- Portada del proyecto -->
+  <section class="pr pr--portada" id="inicio">
+    <div class="pr__meta mono">
+      <p><span>El proyecto</span></p>
+    </div>
+    <h1 class="pr__titulo pr__titulo--grande"><span>Cómo</span><span>se hizo</span></h1>
+    <p class="pr__bajada">Acá explico de forma breve cómo hice esta visualización: de dónde salió la idea, cómo fue el terreno en Valparaíso y Buenos Aires, cómo armé los datos y por qué tomé las decisiones de diseño que tomé. El proceso completo, con fotos y registros, está en la wiki.</p>
+    <ol class="pr-indice mono">
+      <li><a href="#genius-loci"><b>01</b>La idea</a></li>
+      <li><a href="#narrativa"><b>02</b>La narrativa</a></li>
+      <li><a href="#terreno"><b>03</b>Terreno</a></li>
+      <li><a href="#datos"><b>04</b>Datos</a></li>
+      <li><a href="#decisiones"><b>05</b>Decisiones</a></li>
+      <li><a href="#proceso"><b>06</b>Proceso</a></li>
+      <li><a href="#creditos"><b>07</b>Créditos</a></li>
+    </ol>
+  </section>
+
+  <!-- 01 -->
+  <section class="pr" id="genius-loci">
+    <div class="pr__meta mono">
+      <p><span>01 ·</span> La idea</p>
+    </div>
+    <h2 class="pr__titulo"><span>El espíritu</span><span>del lugar</span></h2>
+    <div class="pr-fila pr-fila--2 pr-idea">
+      <div class="pr-texto">
+        <h3>Genius loci</h3>
+        <p>Para los romanos, cada lugar tenía un espíritu protector propio: el <i>genius loci</i>. En el siglo XX la arquitectura recuperó la idea —Christian Norberg-Schulz, en <i>Genius Loci: hacia una fenomenología de la arquitectura</i> (1979)— para hablar del carácter de un sitio: aquello que hace que un lugar sea ese lugar y no otro.</p>
+        <h3><span lang="ja" class="kanji">鎮守の神</span> · Chinju no Kami</h3>
+        <p>En Japón, la deidad que protege una localidad, ligada a un santuario y al bosque que lo rodea (<span lang="ja" class="kanji">鎮守の森</span>, <i>chinju no mori</i>). No está en todas partes: pertenece a un lugar y lo cuida.</p>
+        <h3>Dos nombres para una misma intuición</h3>
+        <p>Me llamó la atención que dos tradiciones tan lejanas coincidan en lo mismo: un lugar tiene un carácter que lo habita. Lo que hice fue tomar esa idea y buscarla en el sonido. Cada momento que registramos en terreno lo dibujé como un <b>kami</b>, una pequeña presencia hecha de lo que se escuchó; el espíritu de cada lugar sería el conjunto de sus kamis.</p>
+      </div>
+      <figure class="panel pr-idea__kami">
+        <span class="panel__rotulo etiqueta">Un kami</span>
+        <svg class="pr-kami" viewBox="-60 -60 120 120" aria-hidden="true">
+  <circle r="46" fill="url(#halo)"/>
+  <line x2="0" y2="-44" stroke="var(--personas)" stroke-width="1.5" stroke-dasharray="4 3"/><circle cy="-46" r="5" fill="var(--personas)"/><circle cx="-5" cy="-40" r="3" fill="var(--personas)"/><circle cx="5" cy="-38" r="3" fill="var(--personas)"/>
+  <line x2="36" y2="22" stroke="var(--transito)" stroke-width="1.5"/><path d="M36 22 q8 -2 9 7 q-2 8 -10 5 q-6 -5 1 -12z" fill="var(--transito)"/>
+  <line x2="-30" y2="18" stroke="var(--maquinas)" stroke-width="1.5"/><g stroke="var(--maquinas)" stroke-width="2"><line x1="-36" y1="12" x2="-26" y2="24"/><line x1="-40" y1="15" x2="-30" y2="27"/><line x1="-32" y1="9" x2="-22" y2="21"/></g>
+  <line x2="-26" y2="-22" stroke="var(--naturaleza)" stroke-width="1.5" stroke-dasharray="1 3"/><g fill="var(--naturaleza)"><circle cx="-30" cy="-26" r="1.6"/><circle cx="-34" cy="-20" r="1.4"/><circle cx="-24" cy="-30" r="1.4"/><circle cx="-36" cy="-29" r="1.2"/></g>
+  <circle r="5.5" fill="var(--tinta)"/>
+</svg>
+        <blockquote class="pr-idea__cita">Cada lugar tiene un halo, un sentir, un espíritu hecho de los distintos componentes que suenan en él. Esto es lo que habita detrás de aquel velo.</blockquote>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="pr" id="narrativa">
+    <div class="pr__meta mono">
+      <p><span>02 ·</span> La narrativa</p>
+    </div>
+    <h2 class="pr__titulo"><span>Un velo</span><span>que se levanta</span></h2>
+    <div class="pr-fila pr-fila--2">
+      <div class="pr-texto">
+        <p>Los puertos suenan fuerte: micros, camiones, bocinas, grúas, gente ofreciendo paseos en lancha. Para mí ese ruido no es solo una molestia, sino que funciona como un <b>velo</b> que se pone encima del lugar, cambia según la hora y en cierta forma decide si uno se queda o sigue de largo.</p>
+        <p>Por eso no quise hacer un mapa de contaminación acústica. La pregunta que me hice fue otra: si se levanta ese velo capa por capa, <b>¿quién habita realmente cada lugar?</b> ¿El mar, las personas, las máquinas del puerto? ¿Y ese lugar invita a quedarse o aleja?</p>
+        <p>No busco dar un diagnóstico, sino mostrar lo que escuchamos tal como fue, y que cada persona lo recorra a su manera.</p>
+      </div>
+      <ol class="pr-pasos">
+        <li><b class="display">01</b><span><strong>Lugares</strong> · de los dos puertos a un lugar y a cada momento</span></li>
+        <li><b class="display">02</b><span><strong>Comparar</strong> · Valparaíso y Buenos Aires</span></li>
+        <li><b class="display">03</b><span><strong>Armar</strong> · tu propio momento y dónde suena así</span></li>
       </ol>
-    </section>
-
-    <!-- 01 -->
-    <section class="lamina" id="genius-loci">
-      <div class="lamina__rotulo"><span class="etiqueta">01 · Genius Loci · Chinju no Kami</span></div>
-      <h2>El espíritu del lugar</h2>
-      <div class="proyecto__dos">
-        <div class="texto">
-          <h3>Genius Loci</h3>
-          <p>Para los romanos, cada lugar tenía un espíritu protector propio: el <i>genius loci</i>. En el siglo XX la arquitectura recuperó la idea —Christian Norberg-Schulz, en <i>Genius Loci: hacia una fenomenología de la arquitectura</i> (1979)— para hablar del carácter de un sitio: aquello que hace que un lugar sea ese lugar y no otro.</p>
-
-          <h3><span lang="ja" class="kanji">鎮守の神</span> · Chinju no Kami</h3>
-          <p>En Japón, la deidad que protege una localidad, ligada a un santuario y al bosque que lo rodea (<span lang="ja" class="kanji">鎮守の森</span>, <i>chinju no mori</i>). No está en todas partes: pertenece a un lugar y lo cuida.</p>
-
-          <h3>Dos nombres para una misma intuición</h3>
-          <p>Dos tradiciones lejanas coinciden en algo: un lugar tiene un carácter que lo habita. Esta pieza toma esa idea y la busca en el sonido. Cada momento registrado en terreno se dibuja como un <b>kami</b>, una pequeña presencia hecha de lo que se oyó; el espíritu de cada lugar es el conjunto de sus kamis.</p>
+    </div>
+    <div class="pr-velo">
+      <div class="panel pr-velo__capa pr-velo__capa--puesto">
+        <span class="panel__rotulo etiqueta">Al abrir un momento · con el velo</span>
+        <p class="etiqueta">Lo que se oía</p>
+        <ul class="ficha__fuentes">
+          <li><i style="background:var(--personas)"></i><span class="mono">Personas</span> voces, gente cantando</li>
+          <li><i style="background:var(--transito)"></i><span class="mono">Tránsito</span> micros en las esquinas</li>
+          <li><i style="background:var(--naturaleza)"></i><span class="mono">Naturaleza</span> palomas</li>
+        </ul>
+        <p class="etiqueta">Cómo se sintió</p>
+        <ul class="ficha__sentir"><li><span class="mono">Se sentía</span> moderado y agradable</li><li><span class="mono">Pasaba</span> mucha gente y pocos autos</li></ul>
+        <p class="pr-velo__voz">«El canto se proyecta hacia la pileta y cubre el ruido lejano de los autos.»</p>
+        <span class="boton boton--lleno boton--chico">Levantar el velo →</span>
+      </div>
+      <div class="pr-velo__flecha mono" aria-hidden="true">levantar<br>el velo<br>→</div>
+      <div class="panel pr-velo__capa">
+        <span class="panel__rotulo etiqueta">Detrás del velo · los datos</span>
+        <p class="etiqueta">Nivel del momento</p>
+        <div class="pr-db mono"><div class="pr-db__eje"><i style="left:52%;width:12%"></i><b style="left:58%"></b></div><span>40</span><span style="left:58%">69 dB</span><span style="right:0">90</span></div>
+        <p class="mono nota">32 peatones y 12 vehículos en 10 min · agrado 4/5</p>
+        <p class="etiqueta">Capas · toca para apagar</p>
+        <div class="pr-capas">
+          <span style="--c:var(--personas)"><b>Personas</b><i style="width:70%"></i></span>
+          <span style="--c:var(--transito)"><b>Tránsito</b><i style="width:30%"></i></span>
+          <span class="pr-capas--vacia"><b>Máquinas</b><i style="width:0"></i></span>
+          <span style="--c:var(--naturaleza)"><b>Naturaleza</b><i style="width:15%"></i></span>
         </div>
-        <blockquote class="proyecto__cita">
-          Cada lugar tiene un halo, un sentir, una experiencia hecha de lo que suena alli. En nuestros registros ese "espíritu" está cubierto por un velo de motores, voces y máquinas. Registramos <span data-dato="fichas">··</span> momentos. Esto es lo que habita detrás.
-        </blockquote>
+        <span class="boton boton--chico">← Bajar el velo</span>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- 02 -->
-    <section class="lamina" id="pregunta">
-      <div class="lamina__rotulo"><span class="etiqueta">02 · La pregunta</span></div>
-      <h2>¿Quién habita detrás del ruido?</h2>
-      <div class="texto">
-        <p>El Barrio Puerto de Valparaíso suena fuerte: micros, camiones, bocinas, grúas, voces que ofrecen paseos en lancha. Ese ruido no es solo molestia; se superpone como un <b>velo</b> que cambia según la hora y el espacio, y que decide si las personas se quedan o siguen de largo.</p>
-        <p>Esta visualización no es un mapa de contaminación acústica. Pregunta otra cosa: si se descorre ese velo capa por capa, <b>¿quién habita realmente cada lugar?</b> ¿El mar, las personas, las máquinas del puerto? ¿Y ese lugar invita a quedarse o aleja?</p>
-        <p>Para responder no hay que resolver nada ni dar un diagnóstico: hay que mostrar lo que se escuchó, con honestidad, y dejar que cada quien lo recorra.</p>
+  <!-- 03 -->
+  <section class="pr" id="terreno">
+    <div class="pr__meta mono">
+      <p><span>03 ·</span> Terreno</p>
+    </div>
+    <h2 class="pr__titulo"><span>Dos ciudades</span><span>puerto</span></h2>
+    <table class="pr-cifras">
+      <thead><tr><th></th><th class="display">Valparaíso</th><th class="display">Buenos Aires</th></tr></thead>
+      <tbody>
+        <tr><th class="mono">momentos</th><td class="display" data-dato="fichas-vp">··</td><td class="display" data-dato="fichas-ba">··</td></tr>
+        <tr><th class="mono">lugares</th><td class="display">4</td><td class="display">2</td></tr>
+        <tr><th class="mono">fechas</th><td>13 a 29 de octubre</td><td>19 a 22 de noviembre</td></tr>
+        <tr><th class="mono">registro</th><td>ficha en papel, pasada a tabla</td><td>app en el teléfono, sin conexión · <span data-dato="reconstruidos-ba">··</span> reconstruidos después</td></tr>
+        <tr><th class="mono">zona</th><td>Barrio Puerto, del borde costero al interior</td><td>Puerto Madero y Plaza de Mayo</td></tr>
+      </tbody>
+    </table>
+
+    <p class="mono pr-sub">Qué anota cada ficha</p>
+    <div class="pr-fila pr-fila--4 pr-ficha">
+      <div><b class="display">Sonidos</b><p>fuente, tipo, intensidad 1–5, cuántas veces, ritmo</p></div>
+      <div><b class="display">Nivel</b><p>dB mín., prom. y máx. con apps (<span id="lista-equipos">··</span>); sirven para comparar, no son oficiales</p></div>
+      <div><b class="display">Flujo y evaluación</b><p>personas y vehículos en 10 min; intensidad, diversidad, agrado y claridad, de 1 a 5</p></div>
+      <div><b class="display">Textos</b><p>situación destacada, hechos, interpretación y bitácora</p></div>
+    </div>
+
+    <p class="mono pr-sub">Los seis lugares · un punto por sonido</p>
+    <ol class="tabla-lugares pr-lugares" id="tabla-lugares"></ol>
+
+    <p class="mono pr-sub">Notas de terreno · Buenos Aires</p>
+    <div class="pr-fila pr-fila--4 pr-notas">
+      <blockquote><p>«La gente pasa muy rápido, todos están de paso.»</p><footer class="mono">Puente de la Mujer · mediodía</footer></blockquote>
+      <blockquote><p>«Con el semáforo en rojo los autos se detienen y se escucha un lapso de silencio.»</p><footer class="mono">Plaza de Mayo · mediodía</footer></blockquote>
+      <blockquote><p>«La gente no pasa: se queda. El sonido funciona como un muro que encierra la zona de bares.»</p><footer class="mono">Puente de la Mujer · 00:20</footer></blockquote>
+      <blockquote class="pr-notas__propia"><p>Buenos Aires se sentía más tranquilo, pero los datos dicen que sonaba más fuerte.</p><footer class="mono">Mateo Mackay · mediana 5 dB más alta; intensidad anotada casi igual</footer></blockquote>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="pr" id="datos">
+    <div class="pr__meta mono">
+      <p><span>04 ·</span> Datos</p>
+    </div>
+    <h2 class="pr__titulo"><span>De las fichas</span><span>a los kamis</span></h2>
+    <ol class="pr-flujo mono">
+      <li><b>Fichas</b>PDF de Valparaíso + respaldos de la app de Buenos Aires</li>
+      <li><b>Base</b><span data-dato="fichas">··</span> momentos, <span data-dato="sonidos">··</span> sonidos, uno por fila</li>
+      <li><b>4 especies</b>personas · tránsito · máquinas · naturaleza</li>
+      <li><b>28 familias</b>de sonido, cada una con un audio de referencia</li>
+      <li><b>Kami</b>una figura por momento</li>
+    </ol>
+    <div class="pr-fila pr-fila--2">
+      <div class="pr-texto">
+        <p><b>Especies.</b> Agrupé los tipos de sonido de la ficha en cuatro: Personas (humano y comercio), Tránsito (vehículos, semáforos, bocinas de auto), Máquinas (grúas, bocinas de barco) y Naturaleza. Cada cambio que hice quedó anotado en la base.</p>
+        <p><b>Audio.</b> Nadie del grupo grabó audio en terreno, así que usé grabaciones de Valparaíso de Félix Blume y sonidos de Freesound. El volumen de cada uno lo estimo con la intensidad que anotamos en la ficha.</p>
+              </div>
+      <div>
+        <p class="mono pr-sub pr-sub--sin">Por especie · todas las fichas</p>
+        <table class="tabla mono" id="tabla-especies"></table>
+        <p class="mono proyecto__nota" id="dato-conviven"></p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- 03 -->
-    <section class="lamina" id="terreno">
-      <div class="lamina__rotulo"><span class="etiqueta">03 · El trabajo de terreno</span></div>
-      <h2>Cuatro lugares, del mar hacia el interior</h2>
-      <div class="proyecto__dos">
-        <div class="texto">
-          <p><span data-dato="periodo">En 2026</span>, el Grupo 2 del Taller de Diseño de Servicios (e[ad] PUCV) observó cuatro lugares del Barrio Puerto, numerados desde el borde costero hacia el interior. Cada registro es un momento de unos 10 minutos en un punto fijo.</p>
-
-          <h3>Qué se anotó en cada ficha</h3>
-          <ul class="lista">
-            <li>Cada sonido escuchado: su fuente, su tipo (humano, vehículo, comercio, naturaleza, máquina u otro), su intensidad percibida de 1 a 5, cuántas veces ocurrió y su patrón: continuo, intermitente o puntual.</li>
-            <li>El nivel sonoro con una aplicación de decibeles: mínimo, promedio y máximo.</li>
-            <li>El flujo de personas y de vehículos, y cuántos pasaron en 10 minutos.</li>
-            <li>Una evaluación de 1 a 5: intensidad general, diversidad, agrado y facilidad para distinguir los sonidos.</li>
-            <li>Textos de quien observó: situación destacada, hechos, interpretación y bitácora. Son la voz humana de la pieza.</li>
-          </ul>
-
-          <h3>Con qué se midió</h3>
-          <p>Los niveles se midieron con aplicaciones de teléfono o reloj: <span id="lista-equipos">··</span>. No son mediciones calibradas; sirven para comparar momentos entre sí, no como cifras oficiales.</p>
-
-      
-        </div>
-
-        <div>
-          <p class="etiqueta">Los lugares</p>
-          <ol class="tabla-lugares" id="tabla-lugares"></ol>
-        </div>
+  <!-- 05 -->
+  <section class="pr" id="decisiones">
+    <div class="pr__meta mono">
+      <p><span>05 ·</span> Decisiones</p>
+    </div>
+    <h2 class="pr__titulo"><span>Decisiones</span><span>de diseño</span></h2>
+    <div class="pr-fila pr-fila--2 pr-forma">
+      <div class="pr-texto">
+        <h3>De dónde sale la forma</h3>
+        <p>La forma del kami la pensé como un <b>signo</b>, tomando como base los kanji, en especial <span lang="ja" class="kanji">神</span> (kami). Un kanji es un conjunto de trazos que se leen juntos, y cada trazo tiene su peso, su dirección y su forma de terminar. De ahí salió la idea de que cada brazo del kami fuera un sonido, con su largo, su ritmo y su remate.</p>
+        <p>Al igual que en la caligrafía, el trazo cambia según cómo se hace: es <b>continuo</b> si el sonido duró todo el registro, <b>cortado</b> si iba y venía, y <b>de un solo toque</b> si fue puntual. El núcleo sería el punto donde se apoya el pincel, o sea, el momento en sí.</p>
+        <p>El halo lo tomé de la idea del santuario y su bosque (<span lang="ja" class="kanji">鎮守の森</span>), el espacio que rodea a la presencia. Acá ese espacio es el velo del sonido, que se tiñe con lo que se escuchó.</p>
       </div>
-    </section>
+      <figure class="pr-kanji"><svg id="kanji-kami" viewBox="-6 -6 112 112" role="img" aria-label="El kanji 神 se descompone en trazos que se ordenan alrededor de un centro, como un kami"></svg><figcaption class="mono nota" id="kanji-nota">神 · kanji</figcaption></figure>
+    </div>
+    <div class="pr-leyenda">
+      <svg class="pr-kami" viewBox="-60 -60 120 120" aria-hidden="true">
+  <circle r="46" fill="url(#halo)"/>
+  <line x2="0" y2="-44" stroke="var(--personas)" stroke-width="1.5" stroke-dasharray="4 3"/><circle cy="-46" r="5" fill="var(--personas)"/><circle cx="-5" cy="-40" r="3" fill="var(--personas)"/><circle cx="5" cy="-38" r="3" fill="var(--personas)"/>
+  <line x2="36" y2="22" stroke="var(--transito)" stroke-width="1.5"/><path d="M36 22 q8 -2 9 7 q-2 8 -10 5 q-6 -5 1 -12z" fill="var(--transito)"/>
+  <line x2="-30" y2="18" stroke="var(--maquinas)" stroke-width="1.5"/><g stroke="var(--maquinas)" stroke-width="2"><line x1="-36" y1="12" x2="-26" y2="24"/><line x1="-40" y1="15" x2="-30" y2="27"/><line x1="-32" y1="9" x2="-22" y2="21"/></g>
+  <line x2="-26" y2="-22" stroke="var(--naturaleza)" stroke-width="1.5" stroke-dasharray="1 3"/><g fill="var(--naturaleza)"><circle cx="-30" cy="-26" r="1.6"/><circle cx="-34" cy="-20" r="1.4"/><circle cx="-24" cy="-30" r="1.4"/><circle cx="-36" cy="-29" r="1.2"/></g>
+  <circle r="5.5" fill="var(--tinta)"/>
+</svg>
+      <ul class="mono">
+        <li><b>Núcleo</b> el momento (10 min)</li>
+        <li><b>Brazo</b> un sonido · largo = intensidad</li>
+        <li><b>Trazo</b> continuo · intermitente · puntual</li>
+        <li><b>Punta y color</b> la especie</li>
+        <li><b>Halo</b> el velo · crece con los dB máx.</li>
+      </ul>
+      <ul class="especies mono">
+        <li><i class="c-personas"></i>Personas · racimo</li>
+        <li><i class="c-transito"></i>Tránsito · masa</li>
+        <li><i class="c-maquinas"></i>Máquinas · láminas</li>
+        <li><i class="c-naturaleza"></i>Naturaleza · partículas</li>
+      </ul>
+    </div>
+    <div class="pr-fila pr-fila--3 pr-decisiones">
+      <article><b class="mono">01</b><h3>Movimiento</h3><p>Respira más rápido si sonaba fuerte, a tirones si el nivel cambiaba mucho, y se desplaza más si pasaba más gente y autos.</p></article>
+      <article><b class="mono">02</b><h3>La lámina de un lugar</h3><p>Los momentos giran como un reloj (09:30 arriba); más al centro, más fuerte. Más curvas de nivel, más fuerte el lugar. Todo en la misma escala.</p></article>
+      <article><b class="mono">03</b><h3>Zoom, no saltos</h3><p>De los dos puertos a una ciudad y a un lugar se entra con zoom; la figura se ordena como tabla (hora × dB) sin cortes.</p></article>
+      <article><b class="mono">04</b><h3>Paisaje de fondo</h3><p>El mar y la cordillera los dejé en gris azulado y muy tenues, para ubicar sin competir con los datos.</p></article>
+      <article><b class="mono">05</b><h3>Tipografía</h3><p><span class="mono">IBM Plex Mono</span> para datos, <span>Source Serif</span> para lo que escribió quien observó, <span class="display">Anton</span> para lugares y números.</p></article>
+      <article><b class="mono">06</b><h3>Sin códigos internos</h3><p>Los códigos de las fichas (BP-04, BA-M-12) son algo interno del grupo, así que hacia afuera un momento es solo lugar, fecha y hora.</p></article>
+      <article><b class="mono">07</b><h3>Una acción a la vez</h3><p>Quise que cada pantalla diga qué tocar, y que los lugares y el mezclador quepan en una sola pantalla.</p></article>
+      <article><b class="mono">08</b><h3>Lo incierto, visible</h3><p>Los reconstruidos tienen el núcleo hueco, el audio y los volúmenes los declaro como estimados, y Buenos Aires lo leo como tendencia porque son pocos datos.</p></article>
+      <article><b class="mono">09</b><h3>Mezclar al final</h3><p>Lo dejé al final porque armar un momento propio tiene más sentido después de haber visto los reales.</p></article>
+    </div>
+  </section>
 
-    <!-- 04 -->
-    <section class="lamina" id="datos">
-      <div class="lamina__rotulo"><span class="etiqueta">04 · Cómo se construyeron los datos</span></div>
-      <h2>De las fichas a los kamis</h2>
-      <div class="proyecto__dos">
-        <div class="texto">
-          <h3>1 · De papel a tabla</h3>
-          <p>Las fichas en PDF se pasaron a una base: <span data-dato="fichas">··</span> registros y <span data-dato="sonidos">··</span> sonidos, uno por fila. Cada registro conserva el código de la wiki del grupo (BP-01 a BP-40). Algunas fichas traían otro código escrito adentro y se reconciliaron; los tres instrumentos de un mismo registro de Piera (BP-17 a BP-19) quedaron como uno solo.</p>
+  <!-- 06 -->
+  <section class="pr" id="proceso">
+    <div class="pr__meta mono">
+      <p><span>06 ·</span> Proceso</p>
+    </div>
+    <h2 class="pr__titulo"><span>El</span><span>proceso</span></h2>
+    <ol class="pr-linea">
+      <li><b class="mono">01 · Inicio</b><p>Partí pensando en una visualización por capas, de lo general al detalle, con el lenguaje de puntos del artefacto grupal y un mezclador de sonido.</p></li>
+      <li><b class="mono">02 · Primera corrección</b><p>Me pidieron enfocarme en algo propio y que la forma tuviera un porqué. Ahí aparecieron el velo y el genius loci.</p></li>
+      <li><b class="mono">03 · Organismos</b><p>Los puntos pasaron a ser figuras que se mueven según su dato. Probé una versión en 2.5D, pero volví a lo plano porque se leía mejor.</p></li>
+      <li><b class="mono">04 · Nombre</b><p>Cambié el nombre de «Halos Sonoros en la Ciudad Puerto» a «Kamis Sonoros de las Ciudades Puerto» cuando sumamos Buenos Aires.</p></li>
+      <li><b class="mono">05 · Buenos Aires</b><p>Hice una app de registro sin conexión para que el grupo usara la ficha en terreno, y agregué una sección para comparar los dos puertos.</p></li>
+      <li><b class="mono">06 · Corrección 26/11</b><p>Simplificar sin quitar: cambié el orden, bajé la cantidad de texto y separé la ficha entre lo percibido y los datos.</p></li>
+    </ol>
+  </section>
 
-          <h3>2 · De tipos a especies</h3>
-          <p>Para dibujar, los tipos anotados se agrupan en cuatro especies:</p>
-          <table class="tabla mono">
-            <thead><tr><th>Especie</th><th>Tipos de la ficha</th><th>Ajustes</th></tr></thead>
-            <tbody>
-              <tr><td><i class="c-personas"></i>Personas</td><td>H humano · C comercio</td><td>la música de los locales</td></tr>
-              <tr><td><i class="c-transito"></i>Tránsito</td><td>V vehículo</td><td>semáforos, pitidos de cruce y bocinas de autos</td></tr>
-              <tr><td><i class="c-maquinas"></i>Máquinas</td><td>M máquina</td><td>bocinas de barco y remolcador</td></tr>
-              <tr><td><i class="c-naturaleza"></i>Naturaleza</td><td>N naturaleza</td><td>palomas anotadas como «otro»</td></tr>
-            </tbody>
-          </table>
-          <p>Cada ajuste quedó anotado en la base, para poder revisarlo.</p>
-
-          <h3>3 · Una familia de sonido para escuchar</h3>
-          <p>Cada sonido se asoció a una de 28 familias (voces, micros, grúas, oleaje…). Cada familia tiene un audio referencial: grabaciones de Valparaíso de Félix Blume y otras de Freesound, ninguna grabada en estos momentos.</p>
-
-          <h3>4 · Lo que todavía está en duda</h3>
-          <p><span data-dato="revision">··</span> fichas tienen notas de revisión pendientes con el grupo, y se muestran en la ficha de cada kami:</p>
-          <ul class="lista">
-            <li>BP-17: los dB mínimo (10) y máximo (121,4) anotados no son plausibles; solo se usa el promedio.</li>
-            <li>BP-10 y BP-11: el mínimo de 25 dB parece ser el piso de la aplicación, no una medición del lugar.</li>
-            <li>BP-16: la wiki la ubica en Plaza Echaurren, pero la ficha y sus sonidos son del Muelle Prat; se usa Muelle Prat.</li>
-            <li>BP-32: su sonido predominante es idéntico al de BP-31 y no corresponde al muelle.</li>
-            <li>BP-09: los dB escritos «5,8 / 6,7 / 8,9» se interpretaron como 58 / 67 / 89.</li>
-            <li>BP-13: tiene una séptima fuente anotada fuera de la tabla, sin eventos ni patrón.</li>
-          </ul>
-
-          <h3>Lo que no está</h3>
-          <p>Las 20 encuestas del grupo son otro instrumento y aún no se procesan. Los datos del artefacto del grupo quedan en espera.</p>
-        </div>
-
-        <div>
-          <p class="etiqueta">Primera lectura · por especie</p>
-          <table class="tabla mono" id="tabla-especies"></table>
-          <p class="mono proyecto__nota" id="dato-conviven"></p>
-          <p class="mono proyecto__nota">Plaza Echaurren tiene solo <span id="n-echaurren">··</span> registros: lo que se ve de ese lugar es un indicio, no una conclusión.</p>
-        </div>
+  <!-- 07 -->
+  <section class="pr" id="creditos">
+    <div class="pr__meta mono">
+      <p><span>07 ·</span> Créditos</p>
+    </div>
+    <h2 class="pr__titulo"><span>Créditos</span><span></span></h2>
+    <div class="pr-fila pr-fila--2">
+      <dl class="creditos mono">
+        <dt>Visualización y diseño</dt><dd>Mateo Mackay</dd>
+        <dt>Registros de terreno</dt><dd id="creditos-observadores">··</dd>
+        <dt>Contexto</dt><dd>Grupo 2 · Taller de Diseño de Servicios 2026 · e[ad] Escuela de Arquitectura y Diseño, PUCV</dd>
+        <dt>Referencias de ruido</dt><dd>OMS (65 dB de día) · Ley 1.540 y Mapa Estratégico de Ruido de Buenos Aires (2006)</dd>
+        <dt>Tipografías</dt><dd>IBM Plex Mono, Source Serif 4, Anton y Noto Serif JP (SIL Open Font)</dd>
+        <dt>Herramientas</dt><dd>HTML, CSS y JavaScript (canvas y Web Audio)</dd>
+      </dl>
+      <div>
+        <p class="mono pr-sub pr-sub--sin">Sonidos · referenciales, procesados en la página</p>
+        <ul class="creditos-audio mono" id="creditos-audio"></ul>
+        <p class="mono mezclador__nota">CC0: dominio público · CC BY: atribución requerida.</p>
       </div>
-    </section>
-
-    <!-- 05 · INACTIVA hasta revisarla (quitar "hidden" para mostrarla) -->
-    <section class="lamina" id="decisiones" hidden>
-      <div class="lamina__rotulo"><span class="etiqueta">05 · Decisiones de diseño</span></div>
-      <h2>Nada porque sí</h2>
-      <p class="texto proyecto__bajada">Cada posición, tamaño y movimiento nace de un dato. Estas son las reglas.</p>
-
-      <div class="decisiones">
-        <article class="decision">
-          <h3>Honestidad con los datos</h3>
-          <p>Se muestran los <span data-dato="fichas">··</span> momentos; ninguno se omite ni se destaca a mano. Con tan pocos registros no se usan porcentajes. El audio se declara referencial y los volúmenes, estimados. Los datos dudosos se muestran como dudosos.</p>
-        </article>
-        <article class="decision">
-          <h3>El color es del sonido</h3>
-          <p>Todo el marco es monocromo: papel y tinta. Solo los sonidos tienen color, uno por especie.</p>
-          <ul class="especies mono">
-            <li><i class="c-personas"></i>Personas</li>
-            <li><i class="c-transito"></i>Tránsito</li>
-            <li><i class="c-maquinas"></i>Máquinas</li>
-            <li><i class="c-naturaleza"></i>Naturaleza</li>
-          </ul>
-        </article>
-        <article class="decision">
-          <h3>Tres voces</h3>
-          <p class="muestra mono">IBM Plex Mono · el instrumento: datos, ejes, etiquetas</p>
-          <p class="muestra">Source Serif 4 · la voz humana de quien observó</p>
-          <p class="muestra display">Anton · números, lugares, título</p>
-        </article>
-        <article class="decision">
-          <h3>El velo</h3>
-          <p>El ruido como desenfoque y grano alrededor de cada kami; el sonido que se propaga como anillos y curvas de nivel; encima, una capa de cuaderno de campo con etiquetas monoespaciadas.</p>
-        </article>
-        <article class="decision">
-          <h3>El campo</h3>
-          <p>Cada kami es un momento. Horizontal: la hora (09:30–19:15). Vertical: el dB promedio (50–80). Su velo va del mínimo al máximo. Tiene un brazo por sonido: el largo es la intensidad, el trazo el patrón, la forma y el color la especie.</p>
-        </article>
-        <article class="decision">
-          <h3>Cómo vive cada especie</h3>
-          <p>Las personas son racimos que respiran. El tránsito, una masa que estalla y se repliega. Las máquinas, trazos rígidos que vibran. La naturaleza, partículas que derivan. Un ciclo de 20 segundos equivale a los 10 minutos del registro: cada sonido se enciende cuando se oyó.</p>
-        </article>
-        <article class="decision">
-          <h3>La textura del agrado</h3>
-          <p>Los momentos que se evaluaron con poco agrado tienen bordes que tiemblan y cambios bruscos; los agradables, bordes suaves y fundidos lentos.</p>
-        </article>
-        <article class="decision">
-          <h3>Descorrer el velo</h3>
-          <p>En cada ficha, el mezclador separa el momento en cuatro láminas translúcidas, una por especie. Al quitar una, el velo se aclara en proporción a la intensidad que se fue, y el sonido se oye más cerca.</p>
-        </article>
-        <article class="decision">
-          <h3>Un audio que no es literal</h3>
-          <p>Las grabaciones pasan por un velo sonoro: un filtro y una reverberación que las vuelven lejanas y difusas, más cuanto más fuerte era el lugar. Cada sonido pesa según su intensidad, con el volumen general según los dB del momento.</p>
-        </article>
-        <article class="decision">
-          <h3>La mesa de mezcla</h3>
-          <p>Quien recorre la pieza puede armar su propio kami y lo compara con los momentos registrados: pesa más cuántos sonidos hay de cada especie, después la intensidad y el nivel, y al final el ritmo. Muestra el más cercano, nunca uno «igual».</p>
-        </article>
-        <article class="decision">
-          <h3>Dos lecturas</h3>
-          <p>El campo legible (propuesta B) se entiende con mínima leyenda. La escena de velos (propuesta A) es más atmosférica: cada lugar es un campo de curvas, una cada 3 dB sobre 50, más apretadas cuanto más inestable es el lugar.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- 06 · INACTIVA hasta revisarla (quitar "hidden" para mostrarla) -->
-    <section class="lamina" id="referencias" hidden>
-      <div class="lamina__rotulo"><span class="etiqueta">06 · Referencias</span></div>
-      <h2>Qué tomamos de cada una</h2>
-      <p class="texto proyecto__bajada">Ninguna se copia: de cada una se saca una decisión que se conecta con los datos.</p>
-      <div class="referencias">
-        <figure class="ref"><img src="assets/img/referencias/ref01_editorial_tipografia_grande.jpg" alt="Web editorial con tipografía condensada enorme" loading="lazy"><figcaption><b>01</b> Web editorial con números gigantes. <span>Jerarquía extrema: texto enorme junto a texto mínimo → los lugares 01–04.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref02_imagen_fragmentada_indice.jpg" alt="Imagen fragmentada en celdas con etiquetas" loading="lazy"><figcaption><b>02</b> Imagen fragmentada con índice. <span>Etiquetas monoespaciadas numeradas → códigos BP, hora y dB.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref03_mapas_sonoros_radiales.jpg" alt="Mapas sonoros radiales" loading="lazy"><figcaption><b>03</b> Mapas sonoros radiales (autoría por verificar). <span>La más cercana: halo difuso como rango de escucha → la forma del kami. Nos diferenciamos en datos reales, movimiento y ejes legibles.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref04_interfaz_comparador_ciudades.jpg" alt="Interfaz comparadora de ciudades" loading="lazy"><figcaption><b>04</b> Comparador de ciudades. <span>Filtros claros a un costado y una frase corta de «cómo se lee».</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref05_web_pixel_rojo_monoespaciada.jpg" alt="Web de fondo beige y monoespaciada" loading="lazy"><figcaption><b>05</b> Web beige, un color, monoespaciada. <span>Papel cálido y un solo color fuerte; texto vertical.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref06_dibujo_anotado.jpg" alt="Escultura dibujada con anotaciones" loading="lazy"><figcaption><b>06</b> Dibujo anotado. <span>Cuaderno de campo: líneas guía y notas → la ficha.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref07_obras_asimov_flujo.jpg" alt="Obras de Asimov como flujo en el tiempo" loading="lazy"><figcaption><b>07</b> Obras de Asimov. <span>Bloque «cómo se lee» y eje de tiempo con marcas punteadas.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref08_100_fotografias_dispersion.jpg" alt="100 fotografías en dos ejes" loading="lazy"><figcaption><b>08</b> 100 fotografías en dos ejes. <span>Dos ejes con significado → hora × dB.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref09_afiche_degradado_grano.jpg" alt="Afiche con degradado granulado" loading="lazy"><figcaption><b>09</b> Afiche con degradado y grano. <span>Textura del velo.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref10_curvas_de_nivel.jpg" alt="Curvas de nivel" loading="lazy"><figcaption><b>10</b> Curvas de nivel. <span>Isolíneas que se aprietan → la escena de velos.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref11_volumen_traslucido.jpg" alt="Volumen translúcido" loading="lazy"><figcaption><b>11</b> Volumen translúcido. <span>Capas superpuestas → las láminas del mezclador.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref12_people_talking_serra.jpg" alt="People Talking, de Jaime Serra" loading="lazy"><figcaption><b>12</b> <i>People Talking</i> — Jaime Serra. <span>Anillos de color por persona; leyenda por familias de color.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref13_web_texto_vertical.jpg" alt="Web con texto vertical" loading="lazy"><figcaption><b>13</b> Web con texto vertical. <span>Aire y calma → la portada y el Genius Loci.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref14_collage_laminas.jpg" alt="Collage con láminas numeradas" loading="lazy"><figcaption><b>14</b> Collage con láminas numeradas. <span>«Lámina 01», trazos de construcción.</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref15_afiche_desenfoque.jpg" alt="Afiche desenfocado sobre grilla" loading="lazy"><figcaption><b>15</b> Afiche desenfocado sobre grilla. <span>Lo borroso (sonido) sobre lo nítido (ejes y datos).</span></figcaption></figure>
-        <figure class="ref"><img src="assets/img/referencias/ref16_desenfoque_transicion_kanji.jpg" alt="Transición con desenfoque" loading="lazy"><figcaption><b>16</b> Transición con desenfoque. <span>El paso de <span lang="ja" class="kanji">鎮守の神</span> a Genius Loci en la portada.</span></figcaption></figure>
-      </div>
-    </section>
-
-    <!-- 07 -->
-    <section class="lamina" id="creditos">
-      <div class="lamina__rotulo"><span class="etiqueta">05 · Créditos</span></div>
-      <h2>Créditos</h2>
-      <div class="proyecto__dos">
-        <dl class="creditos mono">
-          <dt>Visualización y diseño</dt><dd>Mateo Mackay</dd>
-          <dt>Registros de terreno</dt><dd id="creditos-observadores">··</dd>
-          <dt>Contexto</dt><dd>Grupo 2 · Taller de Diseño de Servicios 2026 · e[ad] Escuela de Arquitectura y Diseño, PUCV</dd>
-          <dt>Tipografías</dt><dd>IBM Plex Mono, Source Serif 4, Anton y Noto Serif JP (Google Fonts, licencia SIL Open Font)</dd>
-          <dt>Herramientas</dt><dd>HTML, CSS y JavaScript (canvas y Web Audio); ffmpeg para preparar los audios</dd>
-        </dl>
-        <div>
-          <p class="etiqueta">Sonidos (referenciales, procesados en la página)</p>
-          <ul class="creditos-audio mono" id="creditos-audio"></ul>
-          <p class="mono mezclador__nota">«M-retroceso» se sintetiza en el código. CC0: dominio público · CC BY: atribución requerida.</p>
-        </div>
-      </div>
-    </section>
-  </main>
+    </div>
+  </section>
+</main>
 
   <footer class="pie mono">
     <span>Taller de Diseño de Servicios 2026 · Grupo 2</span>

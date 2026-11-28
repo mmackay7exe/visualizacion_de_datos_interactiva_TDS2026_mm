@@ -63,3 +63,57 @@
 ## v28
 - Sin "Paso 0X de 03" en los tres pasos.
 - Paso 02: el texto de la capa (.explorador__texto) va dentro de la columna de texto de la cabecera, bajo la bajada; diagrama centrado en alto con el texto (cy 0.49); margen antes del bloque 3rem.
+
+## v29 · corrección (26/11): orden, simplificación, comparación
+- Nuevo orden: 01 Lugares → 02 Comparar → 03 Arma (nav, recorrido de portada y números actualizados; ids sin cambio: #lugares, #dos-puertos, #mezcla).
+- Textos más cortos: cada capa del explorador dice una sola acción en negrita ("Toca una ciudad…"); la explicación del movimiento pasó a una nota mono bajo la bajada.
+- Diagrama de ejemplo con dos vistas (botones "La figura" / "En su lugar"; cambia solo cada 8 s hasta que se toca): el kami de ejemplo viaja a una lámina de ejemplo con curvas, horas y 6 kamis más; rótulos de hora/reloj, centro = más fuerte, curvas, y el kami marcado.
+- Comparar: sin las dos tarjetas de cifras (quedan en una línea bajo el gráfico de dB, que pasa arriba). "Qué se oyó" reemplazado por "Se siente / suena": mediana de dB vs intensidad anotada (1–5) + cita de quien registró. "Cómo se sintió" sin la fila de intensidad (ya está arriba).
+- Arma: en computador todo el bloque cabe en una pantalla (Mezcla al azar junto a Escuchar); anclaje muy leve (umbral 160). anclaje.js ahora maneja varios bloques (explorador 550, mesa 160) y centra el bloque si es más bajo que la pantalla.
+- La marca "el más parecido a tu mezcla" en los lugares solo aparece después de tocar la mesa.
+
+## v30 · ficha en dos capas
+- Con el velo (al entrar): lo percibido, en palabras — Lo que se oía (fuentes por tipo), Cómo se sintió (escalas 1–5 en palabras, flujos, dónde), botón "Levantar el velo →", y Lo que vio quien estuvo ahí (predominante + textos). Los rótulos del kami muestran solo el nombre del sonido.
+- Detrás del velo (mezclador): Nivel del momento (barra dB + conteos), láminas, velo, escuchar, Cada sonido anotado (detalle), nota de revisión, aviso. Rótulos con tipo · int. · patrón (.ficha--develada).
+- "Descorrer" reemplazado: "Levantar el velo" / "Detrás del velo" / láminas "apagada" / "← Bajar el velo" (también en proyecto.html).
+
+## v31 · ficha sin scroll
+- Un solo botón del velo (#ficha-mezclar) arriba de la columna derecha: "Levantar el velo →" / "← Bajar el velo"; en celular queda pegado abajo.
+- Con el velo: textos de quien observó en pestañas (uno a la vez). Detrás del velo: capas 2×2 con Escuchar en su encabezado, sonidos en dos columnas, aviso de audio corto. En computador la columna cabe en 100vh−11rem (a 768 px de alto, detrás del velo queda un scroll mínimo).
+- FICHA.remedir() reubica los rótulos al cambiar de capa.
+
+## v32 · sin id de ficha hacia afuera
+- Los momentos se nombran "Lugar | 13 oct | 15:17" (nombreMomento/fechaCorta en script.js). El id (BP-04, BA-M-12) queda solo interno (data-abrir, semillas).
+- Mesa: título = lugar, debajo fecha | hora; botones alternativos con el mismo formato. Ficha: meta "Ciudad | fecha | hora–hora · observador". Paso 02: cuadro del punto con lugar + fecha | hora · dB. Etiquetas del explorador y "el más parecido" sin id.
+
+## v33 · menos texto
+- Quitada la franja "Antes de empezar · cómo se lee una figura" (el diagrama del paso 01 ya lo explica); su frase pasó a la bajada de Los lugares.
+- Comparar: nota del gráfico en una línea; el aviso de pocos datos va en la línea de cifras de Buenos Aires.
+- Arma: nota corta (el aviso de audio ya está en la ficha y los créditos).
+
+## v34 · página del proyecto reescrita
+- proyecto.html: 01 La idea · 02 La narrativa (velo, recorrido 01–03, ficha en dos capas) · 03 Dos ciudades puerto (Valparaíso + Buenos Aires, qué anota la ficha, tabla de los 6 lugares, notas de terreno de BA + la observación propia se siente/suena) · 04 De las fichas a los kamis · 05 Decisiones de diseño (actualizadas) · 06 El proceso (6 hitos) · 07 Créditos. Referencias quitadas de la página (irán a la wiki).
+- llenarProyecto usa ambas ciudades; "Mateo" → "Mateo Mackay"; equipos NIOSH unificados; horarios ordenados por hora del día.
+
+## v35 · proyecto.html en grilla de afiche
+- Referencia: afiche suizo (fila de metadatos «nº/ · / fecha · / diseño», título partido a los extremos, cuadros negros pequeños, bloques a todo el ancho). Clases .pr-*.
+- Gráficos: ecuación genius loci + 鎮守の神 = kami (SVG de kami); recorrido 01–03; diagrama del velo (con velo → levantado); tabla comparativa Valparaíso | Buenos Aires; 4 celdas de la ficha; 6 lugares en 3 columnas; flujo fichas → base → especies → familias → kami; leyenda del kami; línea de tiempo del proceso.
+- Tono de los textos más llano.
+
+## v36 · proyecto: equilibrio
+- Vuelve la estructura de láminas anterior (rótulo en una línea con trazo punteado, título de lámina en una línea, separadores tenues) con los gráficos de v35. Sin cuadros negros ni títulos partidos a los extremos.
+
+## v37 · proyecto
+- Sin la fila de metadatos en la portada. Vuelven los textos completos de genius loci / chinju no kami y de la pregunta (narrativa). Panel con el kami y la cita junto a la idea.
+- Fichas del velo como paneles con esquinas (mini ficha real: fuentes, sentir, voz, botón; y detrás: barra dB, conteos, capas 2×2).
+- Terreno con menos líneas. Decisiones: texto "De dónde sale la forma" (kami como signo, a la manera del kanji 神; trazo caligráfico; halo = santuario y su bosque) con el kanji grande.
+- Títulos y bajadas con la misma escala que la visualización.
+
+## v38 · proyecto
+- Sin "Datos dudosos". Rótulos de sección solo con número y nombre.
+- js/kanji.js: el kanji 神 (11 trazos en SVG) se descompone en brazos alrededor de un núcleo, con ritmo (continuo/intermitente/puntual) y remates mínimos, en tinta; va y vuelve (2,6 s quieto, 2,4 s de viaje).
+- Textos en primera persona y tono más cercano (portada, idea, narrativa, datos, forma, decisiones, proceso).
+
+- v39: kanji → kami solo como silueta (sin remates).
+
+- v40: kami del kanji más fino (trazos 0,9, ángulos y largos irregulares, núcleo con anillo, halo degradado, respiración leve); figura centrada en alto con el texto.

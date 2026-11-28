@@ -32,11 +32,11 @@
   <header class="barra">
     <a class="barra__marca" href="index.html">Kamis Sonoros <span>· Ciudades Puerto</span></a>
     <nav class="barra__pasos mono" aria-label="Recorrido">
-      <a href="#mezcla" data-paso="mezcla"><b>01</b><span>Arma</span></a>
+      <a href="#lugares" data-paso="lugares"><b>01</b><span>Lugares</span></a>
       <i aria-hidden="true"></i>
-      <a href="#lugares" data-paso="lugares"><b>02</b><span>Lugares</span></a>
+      <a href="#dos-puertos" data-paso="dos-puertos"><b>02</b><span>Comparar</span></a>
       <i aria-hidden="true"></i>
-      <a href="#dos-puertos" data-paso="dos-puertos"><b>03</b><span>Comparar</span></a>
+      <a href="#mezcla" data-paso="mezcla"><b>03</b><span>Arma</span></a>
     </nav>
     <nav class="barra__nav" aria-label="Páginas">
       <a href="index.html" aria-current="page">Visualización</a>
@@ -72,75 +72,22 @@
       <!-- Cómo funciona: los tres pasos, en una línea cada uno -->
 
       <ol class="recorrido" aria-label="Cómo funciona">
-        <li><a href="#mezcla"><b class="display">01</b><span><strong>Arma</strong> un momento con capas de sonido y descubre dónde suena así.</span></a></li>
-        <li><a href="#lugares"><b class="display">02</b><span><strong>Recorre los lugares</strong>: de los dos puertos a un lugar y a cada momento.</span></a></li>
-        <li><a href="#dos-puertos"><b class="display">03</b><span><strong>Compara</strong> Valparaíso con Buenos Aires.</span></a></li>
+        <li><a href="#lugares"><b class="display">01</b><span><strong>Recorre los lugares</strong>: de los dos puertos a cada momento.</span></a></li>
+        <li><a href="#dos-puertos"><b class="display">02</b><span><strong>Compara</strong> Valparaíso con Buenos Aires.</span></a></li>
+        <li><a href="#mezcla"><b class="display">03</b><span><strong>Arma</strong> tu propio momento y descubre dónde suena así.</span></a></li>
       </ol>
     </section>
 
     <!-- Lectura: cómo se lee una figura (una sola vez, sirve para los tres pasos) -->
-    <section class="lectura" id="lectura" aria-labelledby="lectura-titulo">
-      <div class="lectura__cabeza">
-        <p class="etiqueta">Antes de empezar · cómo se lee una figura</p>
-        <h2 id="lectura-titulo" class="lectura__titulo">Cada figura es un momento de 10 minutos.<br>Su cuerpo son los sonidos que se oyeron; su halo, el velo que los cubría.</h2>
-      </div>
-      <ul class="lectura__claves">
-        <li><canvas data-muestra="Personas" aria-hidden="true"></canvas><b>Personas</b><span>racimo que respira</span></li>
-        <li><canvas data-muestra="Tránsito" aria-hidden="true"></canvas><b>Tránsito</b><span>masa que estalla</span></li>
-        <li><canvas data-muestra="Máquinas" aria-hidden="true"></canvas><b>Máquinas</b><span>láminas que vibran</span></li>
-        <li><canvas data-muestra="Naturaleza" aria-hidden="true"></canvas><b>Naturaleza</b><span>partículas que derivan</span></li>
-        <li class="lectura__regla">
-          <svg viewBox="0 0 64 40" aria-hidden="true"><line x1="6" y1="30" x2="22" y2="22" stroke="currentColor"/><line x1="6" y1="30" x2="54" y2="8" stroke="currentColor"/><circle cx="6" cy="30" r="3" fill="currentColor"/></svg>
-          <b>Brazo</b><span>uno por sonido · más largo, más intenso (1–5)</span>
-        </li>
-        <li class="lectura__regla">
-          <svg viewBox="0 0 64 40" aria-hidden="true"><line x1="4" y1="12" x2="60" y2="12" stroke="currentColor"/><line x1="4" y1="20" x2="60" y2="20" stroke="currentColor" stroke-dasharray="5 3"/><line x1="4" y1="28" x2="60" y2="28" stroke="currentColor" stroke-dasharray="2 2"/></svg>
-          <b>Ritmo</b><span>continuo · intermitente · puntual</span>
-        </li>
-      </ul>
-    </section>
 
-    <!-- ============ 01 · Arma un momento ============ -->
-    <section class="paso" id="mezcla" aria-labelledby="paso1-titulo">
+    <!-- ============ 01 · Los lugares (vista por capas) ============ -->
+    <section class="paso paso--ancho" id="lugares" aria-labelledby="paso2-titulo">
       <header class="paso__cabeza">
         <span class="paso__n display" aria-hidden="true">01</span>
         <div>
-          <h2 class="paso__titulo display" id="paso1-titulo">Arma un momento</h2>
-          <p class="paso__bajada">Elige cuántos sonidos de cada tipo, qué tan fuertes y con qué ritmo. Tu figura se dibuja y suena con las mismas reglas que los momentos registrados, y debajo aparece el momento registrado que más se le parece.</p>
-          <p class="paso__nota mono">Audio referencial (Félix Blume y Freesound), volúmenes estimados. Ningún momento es idéntico a tu mezcla: se muestra el más cercano.</p>
-        </div>
-      </header>
-
-      <div class="mesa">
-        <div class="mesa__kami panel">
-          <span class="panel__rotulo etiqueta">Tu momento</span>
-          <canvas id="mesa-canvas" role="img" aria-label="Tu momento, dibujado con las mismas reglas que los registrados"></canvas>
-          <p class="mono mesa__pista"><span id="mesa-reloj"></span></p>
-          <button class="boton boton--lleno" type="button" id="mesa-sonar" aria-pressed="false">▶ Escuchar tu mezcla</button>
-          <p class="mono nota" id="mesa-estado"></p>
-        </div>
-
-        <div class="mesa__controles">
-          <div class="mesa__nivel panel">
-            <label class="etiqueta" for="mesa-db">Nivel del lugar · <output id="mesa-db-valor">65 dB</output></label>
-            <input type="range" id="mesa-db" min="50" max="80" step="1" value="65">
-            <div class="mesa__escala mono" aria-hidden="true"><span>50 dB · calmo</span><span>80 dB · ensordecedor</span></div>
-          </div>
-          <div class="mesa__especies" id="mesa-especies"></div>
-          <button class="boton" type="button" id="mesa-azar">Mezcla al azar</button>
-          <!-- Dónde suena así: el momento registrado más parecido (casilla pequeña) -->
-          <div class="parecido-caja panel" id="mesa-resultado" aria-live="polite"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 02 · Los lugares (vista por capas) ============ -->
-    <section class="paso paso--ancho" id="lugares" aria-labelledby="paso2-titulo">
-      <header class="paso__cabeza">
-        <span class="paso__n display" aria-hidden="true">02</span>
-        <div>
           <h2 class="paso__titulo display" id="paso2-titulo">Los lugares</h2>
-          <p class="paso__bajada">Los dos puertos, uno al lado del otro. Entra a una ciudad, luego a un lugar: sus momentos se ordenan por hora y por qué tan fuerte sonaban. Cada figura se mueve según su momento: respira más rápido cuanto más fuerte sonaba, a tirones si el nivel cambiaba mucho, y se desplaza más cuanta más gente y autos pasaban.</p>
+          <p class="paso__bajada">Cada figura es un momento de 10 minutos: su cuerpo son los sonidos que se oyeron; su halo, el velo que los cubría. Entra a una ciudad, luego a un lugar, y abre cualquier momento para verlo y escucharlo.</p>
+          <p class="paso__nota mono">Las figuras se mueven según su momento: respiran más rápido si sonaba fuerte, a tirones si el nivel cambiaba mucho, y se desplazan más si pasaba más gente y autos.</p>
           <!-- Explicación de la capa actual (cambia al entrar a una ciudad o a un lugar) -->
           <div class="explorador__texto">
             <p class="explorador__pista" id="explorador-pista"></p>
@@ -149,8 +96,12 @@
         </div>
         <!-- Anatomía de un kami (ejemplo inventado): js/diagrama.js -->
         <figure class="paso__diagrama">
-          <figcaption class="paso__diagrama-nota mono">Kami de ejemplo</figcaption>
-          <canvas id="diagrama-kami" role="img" aria-label="Diagrama de un kami de ejemplo: el núcleo es el momento; cada brazo es un sonido, con la punta según su tipo (personas, tránsito, máquinas, naturaleza); más largo es más intenso; el trazo indica el ritmo; el halo es el velo."></canvas>
+          <figcaption class="paso__diagrama-nota mono">Ejemplo</figcaption>
+          <div class="paso__diagrama-vistas" role="group" aria-label="Qué mostrar del ejemplo">
+            <button class="boton boton--chico" type="button" data-vista="0" aria-pressed="true">La figura</button>
+            <button class="boton boton--chico" type="button" data-vista="1" aria-pressed="false">En su lugar</button>
+          </div>
+          <canvas id="diagrama-kami" role="img" aria-label="Diagrama de un kami de ejemplo. La figura: el núcleo es el momento; cada brazo es un sonido, con la punta según su tipo (personas, tránsito, máquinas, naturaleza); más largo es más intenso; el trazo indica el ritmo; el halo es el velo. En su lugar: el kami se ubica en una lámina con curvas de nivel; la hora gira como un reloj y más al centro es más fuerte."></canvas>
         </figure>
       </header>
 
@@ -171,16 +122,52 @@
       </div>
     </section>
 
-    <!-- ============ 04 · Dos puertos ============ -->
+    <!-- ============ 02 · Dos puertos ============ -->
     <section class="paso" id="dos-puertos" aria-labelledby="paso4-titulo">
       <header class="paso__cabeza">
-        <span class="paso__n display" aria-hidden="true">03</span>
+        <span class="paso__n display" aria-hidden="true">02</span>
         <div>
           <h2 class="paso__titulo display" id="paso4-titulo">Dos puertos</h2>
-          <p class="paso__bajada">Las mismas fichas, usadas en Valparaíso y en Buenos Aires. Aquí se ponen lado a lado: cuánto se registró, qué tan fuerte sonaba, qué se oía y cómo se sintió.</p>
+          <p class="paso__bajada">Las mismas fichas, en Valparaíso y en Buenos Aires: qué tan fuerte sonaba cada ciudad, y cómo se sintió estar ahí.</p>
         </div>
       </header>
       <div class="dos" id="comparar"></div>
+    </section>
+
+    <!-- ============ 03 · Arma un momento ============ -->
+    <section class="paso" id="mezcla" aria-labelledby="paso1-titulo">
+      <header class="paso__cabeza">
+        <span class="paso__n display" aria-hidden="true">03</span>
+        <div>
+          <h2 class="paso__titulo display" id="paso1-titulo">Arma un momento</h2>
+          <p class="paso__bajada">Ya viste los momentos registrados: ahora arma el tuyo. Elige cuántos sonidos de cada tipo, qué tan fuertes y con qué ritmo; tu figura se dibuja y suena con las mismas reglas, y al lado aparece el momento real que más se le parece.</p>
+          <p class="paso__nota mono">Ningún momento es idéntico a tu mezcla: se muestra el más cercano.</p>
+        </div>
+      </header>
+
+      <div class="mesa">
+        <div class="mesa__kami panel">
+          <span class="panel__rotulo etiqueta">Tu momento</span>
+          <canvas id="mesa-canvas" role="img" aria-label="Tu momento, dibujado con las mismas reglas que los registrados"></canvas>
+          <p class="mono mesa__pista"><span id="mesa-reloj"></span></p>
+          <div class="mesa__botones">
+            <button class="boton boton--lleno" type="button" id="mesa-sonar" aria-pressed="false">▶ Escuchar tu mezcla</button>
+            <button class="boton" type="button" id="mesa-azar">Mezcla al azar</button>
+          </div>
+          <p class="mono nota" id="mesa-estado"></p>
+        </div>
+
+        <div class="mesa__controles">
+          <div class="mesa__nivel panel">
+            <label class="etiqueta" for="mesa-db">Nivel del lugar · <output id="mesa-db-valor">65 dB</output></label>
+            <input type="range" id="mesa-db" min="50" max="80" step="1" value="65">
+            <div class="mesa__escala mono" aria-hidden="true"><span>50 dB · calmo</span><span>80 dB · ensordecedor</span></div>
+          </div>
+          <div class="mesa__especies" id="mesa-especies"></div>
+          <!-- Dónde suena así: el momento registrado más parecido (casilla pequeña) -->
+          <div class="parecido-caja panel" id="mesa-resultado" aria-live="polite"></div>
+        </div>
+      </div>
     </section>
 
     <!-- Créditos -->
@@ -204,7 +191,7 @@
     </section>
   </main>
 
-  <!-- Ficha de un momento (se abre al tocar una figura, desde el paso 02 o el 03) -->
+  <!-- Ficha de un momento (se abre al tocar una figura, desde los pasos 01, 02 o 03) -->
   <dialog class="ficha" id="ficha" aria-labelledby="ficha-lugar">
     <header class="ficha__cabeza">
       <div class="ficha__titulo">
@@ -234,62 +221,61 @@
       </section>
 
       <div class="ficha__columna">
+      <!-- El velo: un solo botón, siempre en el mismo lugar, para levantarlo o bajarlo -->
+      <div class="ficha__velo">
+        <button class="boton boton--lleno" type="button" id="ficha-mezclar" aria-pressed="false">Levantar el velo →</button>
+        <p class="mono nota" id="ficha-velo-nota">Detrás: los dB, los conteos y cada sonido por capas.</p>
+      </div>
+
+      <!-- Con el velo: lo que percibió quien estuvo ahí (cualitativo) -->
       <div class="ficha__datos" id="ficha-info">
+        <section>
+          <p class="etiqueta">Lo que se oía</p>
+          <ul class="ficha__fuentes" id="ficha-fuentes"></ul>
+        </section>
+
+        <section>
+          <p class="etiqueta">Cómo se sintió</p>
+          <ul class="ficha__sentir" id="ficha-sentir"></ul>
+        </section>
+
+        <section class="ficha__voz" id="ficha-voz">
+          <p class="etiqueta">Lo que vio quien estuvo ahí</p>
+          <p class="ficha__predominante" id="ficha-predominante"></p>
+          <div id="ficha-textos"></div>
+        </section>
+      </div>
+
+      <!-- Detrás del velo: los datos. Una lámina translúcida por especie -->
+      <div class="ficha__datos mezclador" id="ficha-mezclador" hidden>
         <section>
           <p class="etiqueta">Nivel del momento</p>
           <div class="db-barra" id="ficha-db"></div>
           <p class="mono ficha__conteos" id="ficha-conteos"></p>
         </section>
 
-        <!-- Entrada al mezclador, arriba: es la acción principal -->
-        <button class="boton boton--lleno boton--grande" type="button" id="ficha-mezclar">Descorrer el velo →</button>
+        <section>
+          <div class="mezclador__fila">
+            <p class="etiqueta">Capas · toca para apagar</p>
+            <button class="boton boton--chico" type="button" id="mezclador-sonar" aria-pressed="false">▶ Escuchar</button>
+          </div>
+          <div class="laminas" id="mezclador-laminas" role="group" aria-label="Capas de sonido por tipo"></div>
+          <div class="velo-medidor" aria-hidden="true"><div id="mezclador-velo-barra"></div></div>
+          <p class="mono nota" id="mezclador-velo"></p>
+          <p class="mono nota" id="mezclador-estado"></p>
+          <p class="mono nota" id="mezclador-volumen" hidden></p>
+        </section>
 
         <section>
-          <p class="etiqueta">Lo que sonó</p>
+          <p class="etiqueta">Cada sonido anotado</p>
           <ol class="ficha__sonidos mono" id="ficha-sonidos"></ol>
         </section>
 
-        <section class="ficha__voz" id="ficha-voz">
-          <p class="etiqueta">Lo que vio quien estuvo ahí</p>
-          <div id="ficha-textos"></div>
-        </section>
-
         <p class="mono ficha__revision" id="ficha-revision" hidden></p>
-      </div>
 
-      <!-- Mezclador: una lámina translúcida por especie -->
-      <div class="ficha__datos mezclador" id="ficha-mezclador" hidden>
-        <section>
-          <h3 class="mezclador__titulo display">Descorrer el velo</h3>
-          <p class="mezclador__intro">Cada lámina es un tipo de sonido de este momento. Descórrela para silenciarla y mira qué queda detrás del velo.</p>
-        </section>
-
-        <section>
-          <p class="etiqueta">Láminas</p>
-          <div class="laminas" id="mezclador-laminas" role="group" aria-label="Capas de sonido por tipo"></div>
-        </section>
-
-        <section>
-          <p class="etiqueta">Velo</p>
-          <div class="velo-medidor" aria-hidden="true"><div id="mezclador-velo-barra"></div></div>
-          <p class="mono nota" id="mezclador-velo"></p>
-        </section>
-
-        <section>
-          <p class="etiqueta">Escuchar</p>
-          <button class="boton boton--lleno" type="button" id="mezclador-sonar" aria-pressed="false">▶ Escuchar</button>
-          <p class="mono nota" id="mezclador-estado"></p>
-          <p class="mono nota" id="mezclador-volumen"></p>
-        </section>
-
-        <p class="mono aviso">
-          Audio referencial: grabaciones de Valparaíso (Félix Blume) y de Freesound, no registradas en estos momentos.
-          Los volúmenes son estimados a partir de la intensidad percibida (1–5); los dB son del ambiente total.
-        </p>
-
-        <div class="mezclador__acciones">
-          <button class="boton" type="button" id="mezclador-volver">← Volver a la ficha</button>
-          <button class="boton" type="button" id="mezclador-mesa">Usar este momento como mezcla (paso 01) →</button>
+        <div class="mezclador__pie">
+          <p class="mono nota">Audio referencial (Félix Blume, Freesound); volumen estimado desde la intensidad percibida.</p>
+          <button class="boton boton--chico" type="button" id="mezclador-mesa">Usar como mezcla (paso 03) →</button>
         </div>
       </div>
       </div>

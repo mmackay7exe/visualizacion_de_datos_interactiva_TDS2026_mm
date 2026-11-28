@@ -5,7 +5,7 @@
      ganancia general: 54 dB → −18 dB · 78 dB → 0 dB (lineal)
      C en loop · I con compuerta según su calendario · P disparos sueltos
    Velo sonoro (abstracción): todo pasa por un filtro y una reverberación.
-   Cuanto más denso el velo, más apagado y lejano suena; al descorrerlo,
+   Cuanto más denso el velo, más apagado y lejano suena; al levantarlo,
    el sonido se aclara. Así el audio no es literal: es el lugar "detrás del velo".
    Sin archivos, todo funciona igual, en silencio.
    ========================================================= */
@@ -121,7 +121,7 @@
     if (!ctx) return;
     const t = ctx.currentTime;
     v = limitar(v, 0, 1);
-    // el cambio es lento (≈1,5 s): al descorrer el velo, el sonido "se abre"
+    // el cambio es lento (≈1,5 s): al levantar el velo, el sonido "se abre"
     filtro.frequency.setTargetAtTime(12000 * Math.pow(700 / 12000, v), t, 0.5); // 12 kHz → 700 Hz
     seco.gain.setTargetAtTime(1 - 0.55 * v, t, 0.5);
     mojado.gain.setTargetAtTime(0.2 + 0.8 * v, t, 0.5);

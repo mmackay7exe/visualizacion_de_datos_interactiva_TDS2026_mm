@@ -389,7 +389,7 @@
       c.strokeStyle = TINTA; c.globalAlpha = 0.9; c.lineWidth = 1; c.setLineDash([2, 3]);
       c.beginPath(); c.arc(k.x, k.y, r, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
       c.fillStyle = TINTA; c.textAlign = "left"; c.textBaseline = "bottom";
-      c.fillText(`↘ EL MÁS PARECIDO · ${k.f.id}`, k.x - r * 0.4, k.y - r - 0.3 * rem);
+      c.fillText(`↘ EL MÁS PARECIDO`, k.x - r * 0.4, k.y - r - 0.3 * rem);
     }
     c.restore();
   }
@@ -542,7 +542,7 @@
   function textoKami(f) {
     const rango = f.db_min != null && f.db_max != null ? `(${fmt(f.db_min)}–${fmt(f.db_max)})` : "(mín. y máx.: dato incompleto)";
     return {
-      linea1: `${f.id} · ${f.lugar.toUpperCase()} · ${f.hora_inicio}`,
+      linea1: nombreMomento(f).toUpperCase(),
       linea2: `${fmt(f.db_prom)} dB ${rango} · ${f.sonidos.length} sonidos`,
     };
   }

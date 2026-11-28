@@ -696,11 +696,12 @@
     botonTabla.hidden = nivel !== "C";
     botonTabla.textContent = tabla ? "◎ Volver a la figura" : "☰ Ordenar como tabla";
     botonTabla.setAttribute("aria-pressed", String(tabla));
-    pista.textContent = {
-      A: "Toca una ciudad para entrar. Cada lámina es un lugar: más curvas, más fuerte suena en promedio; sus momentos giran como un reloj (09:30 arriba) y están más al centro cuanto más fuerte sonaban.",
-      B: "Toca un lugar para ver su gráfico. Todos los lugares están a la misma escala, también entre ciudades.",
-      C: "El lugar completo: sus momentos orbitan como un reloj (09:30 arriba, en sentido horario) y están más al centro cuanto más fuerte sonaban. Toca una figura para abrirla, u ordénalos como tabla.",
-      T: "Como tabla: hacia la derecha, más tarde; más arriba, más fuerte. La sombra de cada figura va del dB mínimo al máximo. Toca una figura para abrirla.",
+    // una sola acción por capa, en negrita: qué tocar ahora
+    pista.innerHTML = {
+      A: "<b>Toca una ciudad</b> para entrar. Después, un lugar y un momento.",
+      B: "<b>Toca un lugar</b> para ver todos sus momentos. Los lugares están a la misma escala, también entre ciudades.",
+      C: "<b>Toca una figura</b> para abrirla y escucharla, u ordénalas como tabla.",
+      T: "<b>Como tabla:</b> más a la derecha, más tarde; más arriba, más fuerte. La sombra de cada figura va de su dB mínimo al máximo.",
     }[nivel === "C" && tabla ? "T" : nivel];
     resumen.innerHTML = nivel === "C" ? textoResumen(lugarSel) : "";
     resumen.hidden = nivel !== "C";

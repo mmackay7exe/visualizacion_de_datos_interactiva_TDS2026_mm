@@ -1,6 +1,6 @@
 /* =========================================================
    Mezclador de la ficha (nivel 3) — reglas_especies.md §5
-   - Cuatro láminas translúcidas, una por especie: se descorren
+   - Cuatro láminas translúcidas, una por especie: se apagan
      (silencian) y vuelven.
    - El velo responde: su opacidad = base × (intensidades activas / total).
      También el sonido: con menos velo suena más claro y cercano.
@@ -23,6 +23,7 @@
   function abrirPanel() {
     info.hidden = true;
     panel.hidden = false;
+    panel.closest(".ficha")?.classList.add("ficha--develada");   // los rótulos del kami muestran sus datos
     construir();
     if (MOTOR.kamiSonando() !== FICHA.kami()) sonar();   // si se había detenido, vuelve a sonar
     panel.closest(".ficha")?.scrollTo({ top: 0 });
@@ -33,9 +34,19 @@
     FICHA.redibujar();
     panel.hidden = true;
     info.hidden = false;
+    panel.closest(".ficha")?.classList.remove("ficha--develada");
   }
-  $("ficha-mezclar").addEventListener("click", abrirPanel);
-  $("mezclador-volver").addEventListener("click", cerrarPanel);
+  // un solo botón, en el mismo lugar: levanta o baja el velo
+  const botonVelo = $("ficha-mezclar"), notaVelo = $("ficha-velo-nota");
+  function rotularVelo() {
+    const arriba = !panel.hidden;
+    botonVelo.textContent = arriba ? "← Bajar el velo" : "Levantar el velo →";
+    botonVelo.setAttribute("aria-pressed", String(arriba));
+    notaVelo.textContent = arriba
+      ? "Detrás del velo: los datos del momento."
+      : "Detrás: los dB, los conteos y cada sonido por capas.";
+  }
+  botonVelo.addEventListener("click", () => { (panel.hidden ? abrirPanel : cerrarPanel)(); rotularVelo(); FICHA.remedir?.(); });
 
   // Llevar este kami a la mesa de mezcla libre (mesa.js)
   $("mezclador-mesa")?.addEventListener("click", () => {
@@ -47,7 +58,7 @@
   });
 
   // Al abrir una ficha el sonido empieza solo: aparece de a poco y se oye tras el velo
-  // (opaco, lejano). Al descorrer el velo, se abre y suena sin filtro.
+  // (opaco, lejano). Al levantar el velo, se abre y suena sin filtro.
   document.addEventListener("ficha-abierta", () => {
     if (!panel.hidden) construir();
     sonar({ aparicion: 3.5 });
@@ -56,6 +67,8 @@
     detener();
     panel.hidden = true;
     info.hidden = false;
+    panel.closest(".ficha")?.classList.remove("ficha--develada");
+    rotularVelo();
   });
 
   function construir() {
@@ -92,7 +105,7 @@
     const e = b.dataset.especie;
     const suena = b.getAttribute("aria-pressed") === "true";
     b.setAttribute("aria-pressed", String(!suena));
-    b.querySelector(".lamina-capa__estado").textContent = suena ? "descorrida" : "suena";
+    b.querySelector(".lamina-capa__estado").textContent = suena ? "apagada" : "suena";
     if (suena) FICHA.apagadas.add(e); else FICHA.apagadas.delete(e);
     FICHA.redibujar();
     actualizarVelo();
@@ -107,7 +120,7 @@
     $("mezclador-velo").textContent = p >= 1
       ? `Velo completo: los ${k.brazos.length} sonidos del momento.`
       : quedan === 0
-        ? "Sin velo: todas las láminas están descorridas; queda el lugar en silencio."
+        ? "Sin velo: todas las láminas están apagadas; queda el lugar en silencio."
         : `El velo se aclara: quedan ${quedan} de ${k.brazos.length} sonidos, y se oyen más cerca.`;
   }
 
@@ -133,7 +146,7 @@
     if (!k) return;
     const ok = await MOTOR.sonar(k, {
       apagadas: () => FICHA.apagadas,
-      // velado (vista de la ficha): opaco · descorrido (mezclador abierto): sin filtro
+      // velado (vista de la ficha): opaco · velo levantado (mezclador abierto): sin filtro
       velo: () => (panel.hidden ? 0.85 + 0.15 * densidad(k.f.db_prom) : 0),
       ...extra,
     });

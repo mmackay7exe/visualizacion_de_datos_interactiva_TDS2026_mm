@@ -46,6 +46,8 @@
     kami: () => kami,
     apagadas,
     proporcionVelo,
+    // al levantar/bajar el velo cambia el alto de los rótulos: se vuelven a ubicar
+    remedir: () => { medir(); FICHA.redibujar(); },
     redibujar: () => {
       rotulos.querySelectorAll("[data-especie]").forEach((el) =>
         el.classList.toggle("ficha__rotulo--apagado", apagadas.has(el.dataset.especie)));
@@ -143,7 +145,7 @@
     $("ficha-n").textContent = numeroLugar(f.lugar);
     $("ficha-lugar").textContent = f.lugar;
     $("ficha-meta").textContent =
-      `${f.ciudad ? f.ciudad + " · " : ""}${f.id} · ${fecha(f.fecha)} · ${f.hora_inicio}–${f.hora_fin || "?"} · ${f.observador || "s/n"}` +
+      `${f.ciudad ? f.ciudad + " | " : ""}${fechaCorta(f.fecha)} | ${f.hora_inicio}–${f.hora_fin || "?"} · ${f.observador || "s/n"}` +
       (f.origen === "reconstruido" ? " · reconstruido (no medido en terreno)" : "");
     const i = recorrido.indexOf(f.id);
     $("ficha-pos").textContent = recorrido.length > 1 ? `${n2(i + 1)} / ${n2(recorrido.length)}` : "";
@@ -165,21 +167,58 @@
         <span class="n">${n2(n + 1)}</span>
         <i style="background:${ESPECIES[s.categoria]?.color ?? "var(--linea)"}"></i>
         <span>${esc(s.fuente)}
-          <small>${esc(s.categoria)} · tipo ${esc(s.tipo_ficha || "s/d")} · int. ${esc(s.intensidad_texto || "s/d")} · ${esc(s.patron_texto || "patrón sin dato")} · ${esc(s.eventos || "eventos sin dato")}</small>
+          <small>int. ${esc(s.intensidad_texto || "s/d")} · ${esc(s.patron_texto || "patrón sin dato")} · ${esc(s.eventos || "s/d")}${s.tipo_ficha ? ` · tipo ${esc(s.tipo_ficha)}` : ""}</small>
         </span>
       </li>`).join("");
 
+    // ---- Con el velo: lo percibido (palabras, no cifras) ----
+    $("ficha-predominante").innerHTML = f.sonido_predominante?.trim()
+      ? `<span class="mono">Predominaba</span> ${esc(f.sonido_predominante)}` : "";
+    const escala = {
+      agrado: ["muy desagradable", "desagradable", "ni agradable ni desagradable", "agradable", "muy agradable"],
+      intensidad_general: ["muy suave", "suave", "moderado", "intenso", "ensordecedor"],
+      diversidad: ["casi un solo sonido", "pocos sonidos", "algo variado", "variado", "muy variado"],
+      facilidad_distinguir: ["imposible separar los sonidos", "difícil separar los sonidos", "se separaban con esfuerzo", "se separaban bien", "cada sonido se distinguía claro"],
+    };
+    const palabra = (campo) => (f[campo] >= 1 && f[campo] <= 5 ? escala[campo][Math.round(f[campo]) - 1] : null);
+    const flujo = (v) => (v ? v.toLowerCase() : null);
+    const sentir = [
+      ["Se sentía", [palabra("intensidad_general"), palabra("agrado")].filter(Boolean).join(" y ")],
+      ["El sonido era", [palabra("diversidad"), palabra("facilidad_distinguir")].filter(Boolean).join("; ")],
+      ["Pasaba", [
+        { alto: "mucha gente", medio: "algo de gente", bajo: "poca gente" }[flujo(f.flujo_personas)],
+        { alto: "muchos autos", medio: "algunos autos", bajo: "pocos autos" }[flujo(f.flujo_vehicular)],
+      ].filter(Boolean).join(" y ")],
+      ["Dónde", [f.referencia, f.franja && f.franja.toLowerCase()].filter(Boolean).join(" · ")],
+    ].filter(([, t]) => t);
+    $("ficha-sentir").innerHTML = sentir.map(([k, t]) => `<li><span class="mono">${k}</span> ${esc(t)}</li>`).join("");
+    // fuentes en palabras, agrupadas por tipo (el detalle numérico queda detrás del velo)
+    const grupos = {};
+    kami.brazos.forEach(({ s }) => { (grupos[s.categoria] ||= []).push(s.fuente); });
+    $("ficha-fuentes").innerHTML = Object.entries(grupos).map(([cat, fuentes]) => `
+      <li><i style="background:${ESPECIES[cat]?.color ?? "var(--linea)"}"></i><span class="mono">${esc(cat)}</span> ${esc([...new Set(fuentes)].join(", "))}</li>`).join("");
+
     // La voz de quien observó
-    const textos = TEXTOS.filter(([campo]) => f[campo]?.trim())
-      .map(([campo, titulo]) => `<h3>${titulo}</h3><p>${esc(f[campo])}</p>`).join("");
-    $("ficha-textos").innerHTML = textos
-      ? textos + `<p class="ficha__firma">— ${esc(f.observador || "sin nombre")}</p>`
+    // los textos van en pestañas: se lee uno a la vez (la ficha cabe en una pantalla)
+    const disponibles = TEXTOS.filter(([campo]) => f[campo]?.trim());
+    $("ficha-textos").innerHTML = disponibles.length
+      ? `<div class="ficha__pestanas" role="tablist">${disponibles.map(([campo, titulo], i) =>
+          `<button class="boton boton--chico" type="button" role="tab" data-texto="${campo}" aria-selected="${i === 0}">${titulo}</button>`).join("")}</div>
+         ${disponibles.map(([campo], i) => `<p class="ficha__texto" data-texto="${campo}"${i ? " hidden" : ""}>${esc(f[campo])}</p>`).join("")}
+         <p class="ficha__firma">— ${esc(f.observador || "sin nombre")}</p>`
       : `<p class="mono">Esta ficha no tiene textos anotados.</p>`;
 
     const rev = $("ficha-revision");
     rev.hidden = !f.notas_revision;
     rev.textContent = f.notas_revision ? `Nota de revisión de los datos: ${f.notas_revision}` : "";
   }
+
+  $("ficha-textos").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[role=tab]");
+    if (!b) return;
+    $("ficha-textos").querySelectorAll("[role=tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    $("ficha-textos").querySelectorAll(".ficha__texto").forEach((p) => { p.hidden = p.dataset.texto !== b.dataset.texto; });
+  });
 
   // Barra de dB: escala propia de la ficha (cubre también valores fuera de 50–80).
   function barraDb(f) {
@@ -211,7 +250,7 @@
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const W = lienzo.clientWidth;
     const conRotulos = W >= 34 * rem;               // en pantallas angostas: solo números
-    const H = Math.round(Math.min(Math.max(W * 0.78, 20 * rem), window.innerHeight * 0.68));
+    const H = Math.round(Math.min(Math.max(W * 0.78, 20 * rem), window.innerHeight * 0.68, Math.max(18 * rem, window.innerHeight - 14 * rem)));   // la ficha cabe en la pantalla
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
@@ -306,7 +345,7 @@
     ctx.clearRect(0, 0, W, H);
 
     // Velo: halo de los colores de lo que suena (tamaño según dB máx.).
-    // Al descorrer láminas en el mezclador, el halo pierde ese color y se aclara.
+    // Al apagar láminas en el mezclador, el halo pierde ese color y se aclara.
     const dbMax = f.db_max ?? f.db_prom;
     const rh = R * (0.55 + 0.45 * limitar((dbMax - 60) / 30, 0, 1));
     const p = proporcionVelo();

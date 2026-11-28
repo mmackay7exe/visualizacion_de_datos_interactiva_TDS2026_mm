@@ -26,6 +26,18 @@ const ESPECIES = {
 const numeroLugar = (lugar) => String(LUGARES.indexOf(lugar) + 1).padStart(2, "0");
 
 // Escalas del campo (reglas_especies.md §1). Se comparten con el anticipo de la portada.
+// Cómo se nombra un momento hacia afuera: lugar | fecha | hora (el id de ficha, p. ej. BP-04,
+// es una etiqueta interna del grupo y no se muestra)
+const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+function fechaCorta(iso) {
+  if (!iso) return "s/f";
+  const [, m, d] = iso.split("-").map(Number);
+  return `${d} ${MESES_CORTOS[m - 1]}`;
+}
+function nombreMomento(f, sep = " | ") {
+  return [f.lugar, fechaCorta(f.fecha), f.hora_inicio].filter(Boolean).join(sep);
+}
+
 const HORA_MIN = 9.5, HORA_MAX = 19.25;   // 09:30 – 19:15
 const DB_MIN = 50, DB_MAX = 80;
 const horaDecimal = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h + m / 60; };
@@ -263,18 +275,20 @@ function llenarProyecto(fichas) {
   const contar = (xs) => xs.reduce((m, x) => (m.set(x, (m.get(x) || 0) + 1), m), new Map());
 
   // Observadores (con cuántos registros) y equipos de medición
-  const obs = [...contar(fichas.map((f) => f.observador).filter(Boolean))].sort((a, b) => b[1] - a[1]);
+  const nombre = (n) => (n === "Mateo" ? "Mateo Mackay" : n);
+  const obs = [...contar(fichas.map((f) => nombre(f.observador)).filter(Boolean))].sort((a, b) => b[1] - a[1]);
   const textoObs = lista(obs.map(([n, c]) => `${n} (${c})`));
   if ($("lista-observadores")) $("lista-observadores").textContent = `${textoObs}. Entre paréntesis, cuántos registros hizo cada una y cada uno.`;
   if ($("creditos-observadores")) $("creditos-observadores").textContent = lista(obs.map(([n]) => n));
-  const equipos = [...contar(fichas.map((f) => f.equipo).filter(Boolean))].map(([e]) => e);
+  const equipo = (e) => (/niosh/i.test(e) ? "NIOSH Sound Level Meter" : e);
+  const equipos = [...contar(fichas.map((f) => f.equipo && equipo(f.equipo)).filter(Boolean))].map(([e]) => e);
   if ($("lista-equipos")) $("lista-equipos").textContent = lista(equipos);
 
   // Tabla de lugares: registros, horario, sonidos y un punto por sonido
   if ($("tabla-lugares")) {
     $("tabla-lugares").innerHTML = LUGARES.filter((l) => fichas.some((f) => f.lugar === l)).map((l) => {
       const fs = fichas.filter((f) => f.lugar === l);
-      const horas = fs.map((f) => f.hora_inicio).sort();
+      const horas = fs.map((f) => f.hora_inicio).sort((a, b) => horaDelDia(a) - horaDelDia(b));
       const ss = fs.flatMap((f) => f.sonidos).sort((a, b) => orden.indexOf(a.categoria) - orden.indexOf(b.categoria));
       const puntos = ss.map((s) => `<i style="background:${ESPECIES[s.categoria]?.color ?? "var(--linea)"}"></i>`).join("");
       return `<li>
@@ -327,7 +341,7 @@ cargarDatos()
     crearFiltroLugares(fichas);
     dibujarAnticipo(fichas);
     crearFranjaLugares(fichas);
-    llenarProyecto(fichas.filter((f) => f.ciudad === "Valparaíso")); // proyecto.html describe el registro de Valparaíso
+    llenarProyecto(fichas); // las dos ciudades
     document.dispatchEvent(new CustomEvent("datos-listos", { detail: fichas })); // lo escucha campo.js
   })
   .catch(avisarError);
