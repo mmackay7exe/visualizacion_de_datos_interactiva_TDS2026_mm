@@ -8,7 +8,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <!-- Solo los cuatro caracteres de 鎮守の神 -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP&text=%E9%8E%AE%E5%AE%88%E3%81%AE%E7%A5%9E&display=swap">
 
@@ -21,6 +21,7 @@
   <script src="js/mezclador.js" defer></script>
   <script src="js/mesa.js" defer></script>
   <script src="js/explorador.js" defer></script>
+  <script src="js/escala-mesa.js" defer></script>
   <script src="js/anclaje.js" defer></script>
   <script src="js/portada.js" defer></script>
   <script src="js/diagrama.js" defer></script>
@@ -107,7 +108,11 @@
 
       <div class="explorador" id="explorador" tabindex="-1">
         <div class="explorador__barra">
+          <button class="boton boton--lleno explorador__tabla" type="button" id="explorador-tabla" aria-pressed="false" hidden>☰ Ordenar como tabla</button>
           <button class="boton boton--chico" type="button" id="explorador-pausa" aria-pressed="false">Pausa</button>
+          <span class="reloj" id="explorador-reloj" title="El tiempo corre: las figuras se mueven" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2"/><line class="reloj__min" x1="10" y1="10" x2="10" y2="4.2"/><line class="reloj__hora" x1="10" y1="10" x2="13.4" y2="10"/></svg>
+          </span>
         </div>
         <div class="explorador__lienzo">
           <canvas role="img" aria-label="Vista por capas de los lugares: las dos ciudades, sus lugares y sus momentos."></canvas>
@@ -115,7 +120,6 @@
         </div>
         <div class="explorador__pie">
           <nav class="explorador__migas mono" aria-label="Dónde estás"><ol id="explorador-ruta"></ol></nav>
-          <button class="boton explorador__tabla" type="button" id="explorador-tabla" aria-pressed="false" hidden>☰ Ordenar como tabla</button>
           <button class="boton boton--lleno explorador__volver" type="button" id="explorador-volver" hidden>← Volver</button>
         </div>
         <ul class="solo-lector" id="explorador-accesos"></ul>
@@ -145,6 +149,7 @@
         </div>
       </header>
 
+      <div class="mesa-escenario" id="mesa-escenario">
       <div class="mesa">
         <div class="mesa__kami panel">
           <span class="panel__rotulo etiqueta">Tu momento</span>
@@ -167,6 +172,7 @@
           <!-- Dónde suena así: el momento registrado más parecido (casilla pequeña) -->
           <div class="parecido-caja panel" id="mesa-resultado" aria-live="polite"></div>
         </div>
+      </div>
       </div>
     </section>
 

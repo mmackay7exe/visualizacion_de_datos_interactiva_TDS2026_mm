@@ -60,7 +60,7 @@
   const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const lerp = (a, b, t) => a + (b - a) * t;
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const mono = (px, peso = 400) => `${peso} ${px}px "IBM Plex Mono", monospace`;
+  const mono = (px, peso = 400) => `${peso} ${px}px "IBM Plex Sans", system-ui, sans-serif`;
   function flecha(x0, y0, x1, y1, { punta = true, doble = false, alfa = 0.75 } = {}) {
     ctx.save();
     ctx.strokeStyle = TINTA; ctx.fillStyle = TINTA; ctx.lineWidth = 0.9; ctx.globalAlpha = alfa * A;

@@ -117,3 +117,16 @@
 - v39: kanji → kami solo como silueta (sin remates).
 
 - v40: kami del kanji más fino (trazos 0,9, ángulos y largos irregulares, núcleo con anillo, halo degradado, respiración leve); figura centrada en alto con el texto.
+
+## v42 · ajustes pequeños
+- Explorador: tocar fuera de lo que se mira (B: fuera de los lugares; C figura: fuera de la lámina) retrocede un nivel (cursor zoom-out). "Ordenar como tabla" junto a Pausa, lleno y con un pulso al aparecer; reloj animado a la derecha de Pausa (se detiene y se agrisa en pausa).
+- Comparar: rótulos de referencias arriba del gráfico, unidos por trazo punteado; botones "Por nivel (dB) / Por hora del registro" (fuerzaHora); "Cómo se sintió" con "Promedio por ciudad / Cada ficha". Cita: "— reflexión por parte del grupo".
+- Ficha: cierre animado en reversa (textos a la derecha, kami vuelve a su punto; Esc también).
+- Escritorio: body min-width 64rem (no se reacomoda al achicar); la mesa ya no se limita a 100vh (Dónde suena así no se monta en el footer).
+- Letra chica: IBM Plex Sans en vez de Plex Mono (variable --mono y canvas).
+
+## v43
+- Comparar: referencias como rótulo corto bajo el eje ("OMS · 65 dB ↗"), en la prolongación de su línea, enlazadas a proyecto.html#referencias (nueva sección breve 04b). "Cada ficha" en Cómo se sintió con el mismo alto que el promedio: puntos chicos apilados en columnas (Valparaíso arriba de la línea, Buenos Aires abajo).
+
+## v44 · mesa fija
+- #mesa-escenario envuelve la mesa; js/escala-mesa.js (solo computador) la arma siempre con la misma diagramación (105,625rem de ancho, columna del kami 49,7rem, lienzo 44rem, todo en rem) y la escala entera con transform para caber en la pantalla. Mismo aspecto en cualquier monitor; solo cambia el tamaño.

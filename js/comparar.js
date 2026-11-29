@@ -21,9 +21,9 @@
   // Referencias publicadas (01_Datos/fichas_buenos_aires/referencias_externas.csv).
   // Son promedios de mapas o límites, no momentos de 10 min: se dibujan aparte, en gris.
   const REFERENCIAS = [
-    { db: 65, texto: "OMS · 65 dB de día", ambas: true },
-    { db: 70, texto: "Ley 1.540 · límite zona comercial", ciudad: "Buenos Aires" },
-    { db: 80, texto: "Mapa de ruido 2006 · bordes de Pto. Madero y Plaza de Mayo: más de 80", ciudad: "Buenos Aires" },
+    { db: 65, texto: "OMS · 65 dB de día", corto: "OMS", ambas: true },
+    { db: 70, texto: "Ley 1.540 · límite zona comercial", corto: "Ley 1.540", ciudad: "Buenos Aires" },
+    { db: 80, texto: "Mapa de ruido 2006 · bordes de Pto. Madero y Plaza de Mayo: más de 80", corto: "Mapa 2006", ciudad: "Buenos Aires" },
   ];
 
   function datos(fichas) {
@@ -62,13 +62,14 @@
     const pilaMax = (c) => Math.max(1, ...Object.values(c.fs.reduce((m, f) => (f.db_prom != null && (m[Math.round(f.db_prom)] = (m[Math.round(f.db_prom)] || 0) + 1), m), {})));
     const altos = C.map((c) => Math.max(120, pilaMax(c) * PASO + 70));
     const tops = altos.map((_, i) => arr + altos.slice(0, i).reduce((a, b) => a + b, 0));
-    const H = arr + altos.reduce((a, b) => a + b, 0) + 40;
+    const H = arr + altos.reduce((a, b) => a + b, 0) + 40 + 34;   // + franja de referencias, bajo el eje
+    const pie = H - 34;
     const x = (db) => izq + ((Math.min(HI, Math.max(LO, db)) - LO) / (HI - LO)) * (W - izq - der);
     let svg = "";
     // eje
     for (let db = LO; db <= HI; db += 5) {
-      svg += `<line x1="${x(db)}" y1="${arr - 6}" x2="${x(db)}" y2="${H - 34}" class="dos__grilla"/>
-              <text x="${x(db)}" y="${H - 14}" class="dos__eje" text-anchor="middle">${db} dB</text>`;
+      svg += `<line x1="${x(db)}" y1="${arr - 6}" x2="${x(db)}" y2="${pie - 34}" class="dos__grilla"/>
+              <text x="${x(db)}" y="${pie - 14}" class="dos__eje" text-anchor="middle">${db} dB</text>`;
     }
     C.forEach((c, i) => {
       const filaH = altos[i], y0 = tops[i], yc = y0 + filaH / 2 + 6;
@@ -78,7 +79,7 @@
       // referencias publicadas de esta fila
       REFERENCIAS.filter((r) => r.ambas || r.ciudad === c.ciudad).forEach((r, k) => {
         svg += `<line x1="${x(r.db)}" y1="${y0 + 8}" x2="${x(r.db)}" y2="${y0 + filaH - 8}" class="dos__ref"/>`;
-        if (!r.ambas) svg += `<text x="${x(r.db) - 5}" y="${y0 + filaH - 26 + (k - 1) * 13}" class="dos__ref-texto" text-anchor="end">${esc(r.texto)} →</text>`;
+
       });
       // puntos apilados por dB (1 dB por columna), sin solaparse
       const pilas = {};
@@ -96,20 +97,63 @@
       if (c.med != null) svg += `<line x1="${x(c.med)}" y1="${y0 + 22}" x2="${x(c.med)}" y2="${y0 + filaH - 26}" class="dos__mediana"/>
               <text x="${x(c.med)}" y="${y0 + 14}" class="dos__eje dos__eje--fuerte" text-anchor="middle">mediana ${fmt(c.med, c.med % 1 ? 1 : 0)} dB</text>`;
     });
-    // referencia común (OMS) rotulada abajo
-    const oms = REFERENCIAS.find((r) => r.ambas);
-    svg += `<text x="${x(oms.db)}" y="${arr - 12}" class="dos__ref-texto" text-anchor="middle">${esc(oms.texto)}</text>`;
+    // referencias: rótulo corto bajo el eje, en la misma línea (se prolonga hasta él); llevan a su explicación
+    REFERENCIAS.forEach((r) => {
+      svg += `<line x1="${x(r.db)}" y1="${pie - 30}" x2="${x(r.db)}" y2="${pie + 6}" class="dos__ref"/>
+              <a href="proyecto.html#referencias" class="dos__ref-link"><title>${esc(r.texto)} · ver en el proyecto</title>
+                <text x="${x(r.db)}" y="${pie + 22}" class="dos__ref-texto dos__ref-texto--pie" text-anchor="middle">${esc(r.corto)} · ${r.db} dB ↗</text></a>`;
+    });
     const dif = C.length === 2 && C[0].med != null && C[1].med != null ? C[1].med - C[0].med : null;
     return `
       <div class="dos__bloque">
         <header><p class="etiqueta">Qué tan fuerte</p>
           <h3 class="dos__titulo">${dif == null ? "" : Math.abs(dif) < 1.5 ? "Suenan parecido" :
             `${dif > 0 ? C[1].ciudad : C[0].ciudad} suena más fuerte: su momento típico (la mediana) está en ${fmt(Math.max(C[0].med, C[1].med), 1)} dB, ${fmt(Math.abs(dif), 1)} dB sobre ${dif > 0 ? C[0].ciudad : C[1].ciudad} (${fmt(Math.min(C[0].med, C[1].med), 1)} dB)`}</h3>
-          <p class="mono nota">Cada punto es un momento: tócalo para abrirlo. Hueco: reconstruido · líneas grises: referencias publicadas.</p>
+          <p class="mono nota">Cada punto es un momento: tócalo para abrirlo. Hueco: reconstruido · líneas punteadas: referencias publicadas (abajo).</p>
         </header>
-        <div class="dos__desliza"><svg class="dos__fuerza" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nivel promedio de cada momento, por ciudad">${svg}</svg></div>
+        <div class="dos__vistas" role="group" aria-label="Cómo ordenar los momentos">
+          <button class="boton boton--chico" type="button" data-vista-de="fuerza" data-vista="nivel" aria-pressed="true">Por nivel (dB)</button>
+          <button class="boton boton--chico" type="button" data-vista-de="fuerza" data-vista="hora" aria-pressed="false">Por hora del registro</button>
+        </div>
+        <div class="dos__desliza" data-panel-de="fuerza" data-panel="nivel"><svg class="dos__fuerza" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nivel promedio de cada momento, por ciudad">${svg}</svg></div>
+        <div class="dos__desliza" data-panel-de="fuerza" data-panel="hora" hidden>${fuerzaHora(C)}</div>
         ${cifras(C)}
       </div>`;
+  }
+
+  // Misma información, ordenada por hora: cada fila es una ciudad; → la hora, ↑ los dB
+  function fuerzaHora(C) {
+    const W = 1000, izq = 140, der = 230, filaH = 190, arr = 20;
+    const H0 = 9, H1 = 25, LO = 50, HI = 90;
+    const H = arr + filaH * C.length + 40;
+    const x = (h) => izq + ((Math.min(H1, Math.max(H0, h)) - H0) / (H1 - H0)) * (W - izq - der);
+    let svg = "";
+    for (let h = 10; h <= 24; h += 2) {
+      svg += `<line x1="${x(h)}" y1="${arr}" x2="${x(h)}" y2="${H - 34}" class="dos__grilla"/>
+              <text x="${x(h)}" y="${H - 14}" class="dos__eje" text-anchor="middle">${String(h % 24).padStart(2, "0")}:00</text>`;
+    }
+    C.forEach((c, i) => {
+      const y0 = arr + i * filaH, yb = y0 + filaH - 22, yt = y0 + 18;
+      const y = (db) => yb - ((Math.min(HI, Math.max(LO, db)) - LO) / (HI - LO)) * (yb - yt);
+      svg += `<text x="0" y="${y0 + filaH / 2 - 6}" class="dos__fila">${c.ciudad}</text>
+              <text x="0" y="${y0 + filaH / 2 + 14}" class="dos__eje">${c.fs.length} momentos</text>
+              <line x1="${izq}" y1="${y0 + filaH}" x2="${W - der}" y2="${y0 + filaH}" class="dos__corte"/>`;
+      [60, 70, 80].forEach((db) => { svg += `<text x="${izq - 8}" y="${y(db) + 3}" class="dos__eje" text-anchor="end">${db}</text>`; });
+      // referencias como líneas horizontales; su rótulo, a la derecha, fuera del gráfico
+      REFERENCIAS.filter((r) => r.ambas || r.ciudad === c.ciudad).forEach((r) => {
+        svg += `<line x1="${izq}" y1="${y(r.db)}" x2="${W - der + 6}" y2="${y(r.db)}" class="dos__ref"/>
+                <a href="proyecto.html#referencias" class="dos__ref-link"><title>${esc(r.texto)} · ver en el proyecto</title><text x="${W - der + 12}" y="${y(r.db) + 3}" class="dos__ref-texto">${esc(r.corto)} · ${r.db} dB ↗</text></a>`;
+      });
+      if (c.med != null) svg += `<line x1="${izq}" y1="${y(c.med)}" x2="${W - der}" y2="${y(c.med)}" class="dos__mediana dos__mediana--h"/>`;
+      c.fs.forEach((f) => {
+        if (f.db_prom == null) return;
+        const hueco = f.origen === "reconstruido";
+        svg += `<circle cx="${x(horaDelDia(f.hora_inicio))}" cy="${y(f.db_prom)}" r="4.6" class="dos__punto${hueco ? " dos__punto--hueco" : ""}" data-abrir="${f.id}" tabindex="0" role="button"
+                  aria-label="${esc(nombreMomento(f, ", "))}, ${fmt(f.db_prom)} dB"
+                  data-lugar="${esc(f.lugar)}" data-info="${fechaCorta(f.fecha)} | ${f.hora_inicio} · ${fmt(f.db_prom)} dB${hueco ? " · reconstruido" : ""}"></circle>`;
+      });
+    });
+    return `<svg class="dos__fuerza" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cada momento por hora del registro y nivel, por ciudad">${svg}</svg>`;
   }
 
   // ---------- C · Se siente / suena ----------
@@ -154,7 +198,7 @@
         <div class="dos__desliza"><svg class="dos__sentir" viewBox="0 0 ${W} ${H}" role="img" aria-label="dB medidos frente a intensidad anotada, por ciudad">${svg}</svg></div>
         <blockquote class="dos__cita">
           <p>«En terreno, Buenos Aires se sentía más tranquilo, más callado. Los datos dicen lo contrario: todo sonaba más fuerte.»</p>
-          <footer class="mono">— nota de quien registró, en terreno</footer>
+          <footer class="mono">— reflexión por parte del grupo</footer>
         </blockquote>
       </div>`;
   }
@@ -184,12 +228,42 @@
                 <text x="${x(v)}" y="${y + (k ? 24 : -13)}" class="dos__eje" text-anchor="middle">${fmt(v, 1)}</text>`;
       });
     });
+    // detalle: cada ficha es un punto en su valor; se apilan en columnas sobre la línea
+    // (Valparaíso hacia arriba, Buenos Aires hacia abajo), en el mismo formato que el promedio
+    let det = "";
+    for (let v = 1; v <= 5; v++) det += `<line x1="${x(v)}" y1="6" x2="${x(v)}" y2="${H - 24}" class="dos__grilla"/><text x="${x(v)}" y="${H - 6}" class="dos__eje" text-anchor="middle">${v}</text>`;
+    items.forEach(([campo, nombre, escala], i) => {
+      const y = 12 + i * filaH + filaH / 2;
+      det += `<text x="0" y="${y - 3}" class="dos__fila dos__fila--chica">${nombre}</text><text x="0" y="${y + 14}" class="dos__eje">${escala}</text>
+              <line x1="${x(1)}" y1="${y}" x2="${x(5)}" y2="${y}" class="dos__corte"/>`;
+      C.forEach((c, k) => {
+        const pilas = {}, total = {};
+        c.fs.forEach((f) => { if (f[campo] != null) total[f[campo]] = (total[f[campo]] || 0) + 1; });
+        const COL = 7, P = 6.2;
+        c.fs.forEach((f) => {
+          const v = f[campo];
+          if (v == null) return;
+          const n = (pilas[v] = (pilas[v] ?? -1) + 1);
+          const cols = Math.min(COL, total[v]);
+          const cx = x(v) + ((n % COL) - (cols - 1) / 2) * P;
+          const cy = y + (k ? 1 : -1) * (5 + Math.floor(n / COL) * P);
+          const hueco = f.origen === "reconstruido";
+          det += `<circle cx="${cx}" cy="${cy}" r="2.6" class="dos__punto dos__punto--chico${k ? " dos__punto--b" : ""}${hueco ? " dos__punto--hueco" : ""}" data-abrir="${f.id}" tabindex="0" role="button"
+                    aria-label="${esc(nombreMomento(f, ", "))}, ${nombre}: ${v}" data-lugar="${esc(f.lugar)}" data-info="${fechaCorta(f.fecha)} | ${f.hora_inicio} · ${nombre.toLowerCase()} ${v}"></circle>`;
+        });
+      });
+    });
     return `
       <div class="dos__bloque">
         <header><p class="etiqueta">Cómo se sintió</p>
-          <h3 class="dos__titulo">Lo demás que anotó quien estuvo ahí (promedio de la ficha, de 1 a 5)</h3>
+          <h3 class="dos__titulo">Lo demás que anotó quien estuvo ahí (de 1 a 5)</h3>
           <p class="mono nota dos__leyenda">${C.map((c, k) => `<span><i class="${k ? "dos__ev-ley dos__ev-ley--b" : "dos__ev-ley"}"></i>${c.ciudad}</span>`).join("")}</p></header>
-        <div class="dos__desliza"><svg class="dos__sentir" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evaluaciones promedio por ciudad">${svg}</svg></div>
+        <div class="dos__vistas" role="group" aria-label="Qué mostrar">
+          <button class="boton boton--chico" type="button" data-vista-de="sentir" data-vista="prom" aria-pressed="true">Promedio por ciudad</button>
+          <button class="boton boton--chico" type="button" data-vista-de="sentir" data-vista="fichas" aria-pressed="false">Cada ficha</button>
+        </div>
+        <div class="dos__desliza" data-panel-de="sentir" data-panel="prom"><svg class="dos__sentir" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evaluaciones promedio por ciudad">${svg}</svg></div>
+        <div class="dos__desliza" data-panel-de="sentir" data-panel="fichas" hidden><svg class="dos__sentir" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evaluación de cada ficha, por ciudad">${det}</svg></div>
       </div>`;
   }
 
@@ -201,6 +275,13 @@
       ${contraste(C)}
       ${sentir(C)}`;
     caja.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-vista-de]");
+      if (t) {
+        const de = t.dataset.vistaDe;
+        caja.querySelectorAll(`[data-vista-de="${de}"]`).forEach((b) => b.setAttribute("aria-pressed", String(b === t)));
+        caja.querySelectorAll(`[data-panel-de="${de}"]`).forEach((p) => { p.hidden = p.dataset.panel !== t.dataset.vista; });
+        return;
+      }
       const p = e.target.closest("[data-abrir]");
       if (!p) return;
       ocultar();

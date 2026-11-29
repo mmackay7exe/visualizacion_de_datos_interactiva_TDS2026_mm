@@ -261,7 +261,7 @@
     c.globalAlpha = alfa;
     c.fillStyle = css("--tinta-2");
     if (R > 70) {
-      c.font = `${0.625 * rem}px "IBM Plex Mono", monospace`;
+      c.font = `${0.625 * rem}px "IBM Plex Sans", system-ui, sans-serif`;
       c.textAlign = "center"; c.textBaseline = "middle";
       const marcas = [[10, "10:00"], [13, "13:00"], [16, "16:00"], [19, "19:00"]];
       if (cel.kamis.some((k) => k.hora > HORA_MAX + 2)) marcas.push([99, "noche"]);
@@ -280,7 +280,7 @@
     c.font = `${fs * 0.42}px Anton, sans-serif`;
     c.fillText(cel.lugar.toUpperCase(), r0.x + pad + anchoN + fs * 0.25, r0.y + pad + fs * 0.12);
     if (fs > 18) {
-      c.font = `${Math.min(12, fs * 0.26)}px "IBM Plex Mono", monospace`;
+      c.font = `${Math.min(12, fs * 0.26)}px "IBM Plex Sans", system-ui, sans-serif`;
       c.fillStyle = css("--tinta-2");
       c.fillText(`${L.n} ${L.n === 1 ? "momento" : "momentos"} · prom. ${fmt(L.prom)} dB`, r0.x + pad + anchoN + fs * 0.25, r0.y + pad + fs * 0.6);
     }
@@ -299,7 +299,7 @@
     const medidas = () => {
       c.font = `${fs}px Anton, sans-serif`;
       const w = c.measureText(ciu.ciudad).width;
-      c.font = `${Math.min(13, fs * 0.3)}px "IBM Plex Mono", monospace`;
+      c.font = `${Math.min(13, fs * 0.3)}px "IBM Plex Sans", system-ui, sans-serif`;
       return Math.max(w, c.measureText(lin1).width, rec ? c.measureText(lin2).width : 0);
     };
     let p = arriba;
@@ -324,7 +324,7 @@
     c.fillStyle = TINTA;
     c.font = `${fs}px Anton, sans-serif`;
     c.fillText(ciu.ciudad, p.x, p.y);
-    c.font = `${fsc}px "IBM Plex Mono", monospace`;
+    c.font = `${fsc}px "IBM Plex Sans", system-ui, sans-serif`;
     c.fillStyle = css("--tinta-2");
     c.fillText(lin1, p.x + 2, p.y + fs * 1.12);
     if (rec) c.fillText(lin2, p.x + 2, p.y + fs * 1.12 + fsc * 1.35);
@@ -486,7 +486,7 @@
     const m = margenes(), pw = W - m.izq - m.der, ph = H - m.arr - m.aba;
     const tinta2 = css("--tinta-2"), linea = css("--linea");
     const Y = (db) => m.arr + ph - ((limitar(db, DB_MIN, DB_MAX) - DB_MIN) / (DB_MAX - DB_MIN)) * ph;
-    c.font = `${0.6875 * rem}px "IBM Plex Mono", monospace`;
+    c.font = `${0.6875 * rem}px "IBM Plex Sans", system-ui, sans-serif`;
     c.fillStyle = tinta2; c.lineWidth = 1;
     c.textAlign = "right"; c.textBaseline = "middle";
     for (let db = DB_MIN; db <= DB_MAX; db += 5) {
@@ -536,7 +536,7 @@
     c.globalAlpha = alfa * 0.75; c.strokeStyle = TINTA; c.setLineDash([6, 4]);
     c.beginPath(); c.moveTo(m.izq, y); c.lineTo(m.izq + pw, y); c.stroke(); c.setLineDash([]);
     const txt = `TU MEZCLA · ${fmt(marcaDb)} dB`;
-    c.font = `500 ${0.6875 * rem}px "IBM Plex Mono", monospace`;
+    c.font = `500 ${0.6875 * rem}px "IBM Plex Sans", system-ui, sans-serif`;
     const w = c.measureText(txt).width + 0.9 * rem;
     c.globalAlpha = alfa; c.fillStyle = TINTA;
     c.beginPath(); c.roundRect(m.izq + pw - w, y - 0.7 * rem, w, 1.4 * rem, 0.7 * rem); c.fill();
@@ -626,7 +626,7 @@
         if (k.f.id === resaltado) {
           ctx.save(); ctx.strokeStyle = TINTA; ctx.setLineDash([2, 3]); ctx.globalAlpha = a * 0.9;
           ctx.beginPath(); ctx.arc(x, y, 26 * sc + 8, 0, Math.PI * 2); ctx.stroke();
-          ctx.setLineDash([]); ctx.fillStyle = TINTA; ctx.font = `${0.625 * rem}px "IBM Plex Mono", monospace`;
+          ctx.setLineDash([]); ctx.fillStyle = TINTA; ctx.font = `${0.625 * rem}px "IBM Plex Sans", system-ui, sans-serif`;
           ctx.textBaseline = "bottom";
           const txt = "↘ EL MÁS PARECIDO A TU MEZCLA", ancho = ctx.measureText(txt).width;
           if (x - 10 + ancho > W - 6) { ctx.textAlign = "right"; ctx.fillText("EL MÁS PARECIDO A TU MEZCLA ↙", x + 10, y - 26 * sc - 12); }
@@ -736,6 +736,14 @@
     return { kami: mejor, cel, ciu, x, y };
   }
 
+  // ¿el toque cayó fuera de lo que se está mirando? (B: fuera de los lugares de la ciudad;
+  // C: fuera de la lámina, solo en la figura; en la tabla no, para no salir sin querer)
+  function fueraDeFoco(b) {
+    if (nivel === "B") return !(b.cel && b.cel.ciudad === ciudadSel);
+    if (nivel === "C" && !tabla) return !b.kami && !(b.cel && b.cel.lugar === lugarSel);
+    return false;
+  }
+
   canvas.addEventListener("pointermove", (ev) => {
     const b = buscar(ev);
     const antes = [sobre, celdaSobre, ciudadSobre];
@@ -748,7 +756,8 @@
       etiqueta.style.left = `${izq}px`;
       etiqueta.style.top = `${Math.max(8, b.y - etiqueta.offsetHeight - 12)}px`;
     } else etiqueta.hidden = true;
-    canvas.style.cursor = (nivel === "C" && sobre) || (nivel === "B" && celdaSobre) || (nivel === "A" && ciudadSobre) ? "pointer" : "default";
+    canvas.style.cursor = (nivel === "C" && sobre) || (nivel === "B" && celdaSobre && celdaSobre.ciudad === ciudadSel) || (nivel === "A" && ciudadSobre) ? "pointer"
+      : fueraDeFoco(b) ? "zoom-out" : "default";
     if (antes[0] !== sobre || antes[1] !== celdaSobre || antes[2] !== ciudadSobre) { if (!pedido) dibujar(performance.now()); }
   });
   canvas.addEventListener("pointerleave", () => { sobre = celdaSobre = ciudadSobre = null; etiqueta.hidden = true; if (!pedido) dibujar(performance.now()); });
@@ -756,6 +765,7 @@
     const b = buscar(ev);
     if (nivel === "A" && b.ciu) entrar("B", b.ciu.ciudad);
     else if (nivel === "B" && b.cel && b.cel.ciudad === ciudadSel) entrar("C", ciudadSel, b.cel.lugar);
+    else if (fueraDeFoco(b)) subir();            // tocar a un costado, fuera de lo que se mira, retrocede
     else if (nivel === "C" && b.kami) {
       const r = canvas.getBoundingClientRect();   // de aquí parte el kami al abrir su ficha
       window.FICHA_ORIGEN = { x: r.left + b.kami.x, y: r.top + b.kami.y, r: b.kami.r, t: performance.now() };
@@ -779,6 +789,7 @@
     enPausa = !enPausa;
     botonPausa.setAttribute("aria-pressed", String(enPausa));
     botonPausa.textContent = enPausa ? "Seguir" : "Pausa";
+    document.getElementById("explorador-reloj")?.classList.toggle("reloj--quieto", enPausa);
     arrancar();
   });
 

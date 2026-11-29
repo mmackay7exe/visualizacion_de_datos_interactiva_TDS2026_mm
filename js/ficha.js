@@ -86,7 +86,7 @@
     medir();
     dibujar();
     arrancar();
-    if (recien) animarEntrada(origen);
+    if (recien) { vuelta = origen ? { ...origen, id } : null; animarEntrada(origen); }
     document.dispatchEvent(new CustomEvent("ficha-abierta", { detail: id }));
   }
 
@@ -124,7 +124,40 @@
     history.replaceState(null, "", location.pathname + location.search);
     kami = null;
   });
-  $("ficha-cerrar").addEventListener("click", () => dialogo.close());
+  // ---------- Salida: lo mismo, en reversa (los textos se van a la derecha y el kami vuelve a su punto) ----------
+  let vuelta = null, cerrando = false;
+  function cerrar() {
+    if (!dialogo.open || cerrando) return;
+    if (sinMovimiento() || !lienzo.animate) { dialogo.close(); return; }
+    cerrando = true;
+    const curva = "cubic-bezier(.55,0,.75,.25)";
+    const textos = [dialogo.querySelector(".ficha__titulo"), dialogo.querySelector(".ficha__nav"), $("ficha-reloj"),
+      ...dialogo.querySelectorAll(".ficha__columna > *")].filter(Boolean);
+    textos.forEach((el, i) => el.animate([{ transform: "none", opacity: 1 }, { transform: "translateX(3.5rem)", opacity: 0 }],
+      { duration: 320, delay: Math.min(i, 6) * 35, easing: curva, fill: "forwards" }));
+    let dur = 420;
+    if (vuelta && kami && vuelta.id === kami.f.id && geo) {
+      const r = lienzo.getBoundingClientRect();
+      const cx = r.left + geo.cx, cy = r.top + geo.cy;
+      const s0 = Math.min(0.7, Math.max(0.08, (vuelta.r * 1.6) / Math.max(1, geo.R)));
+      lienzo.style.transformOrigin = `${geo.cx}px ${geo.cy}px`;
+      lienzo.animate([{ transform: "none" }, { transform: `translate(${vuelta.x - cx}px, ${vuelta.y - cy}px) scale(${s0})` }],
+        { duration: 650, delay: 120, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" });
+      $("ficha-rotulos")?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" });
+      dur = 780;
+    } else {
+      lienzo.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.85)" }], { duration: 400, easing: curva, fill: "forwards" });
+    }
+    dialogo.animate([{ backgroundColor: "rgba(236,232,223,1)" }, { backgroundColor: "rgba(236,232,223,0)" }],
+      { duration: 360, delay: dur - 360, easing: "ease-in", fill: "forwards" });
+    setTimeout(() => {
+      dialogo.close();
+      dialogo.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      cerrando = false;
+    }, dur);
+  }
+  $("ficha-cerrar").addEventListener("click", cerrar);
+  dialogo.addEventListener("cancel", (ev) => { ev.preventDefault(); cerrar(); });   // Esc también anima
 
   function mover(paso) {
     if (!kami) return;

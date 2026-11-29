@@ -300,7 +300,7 @@
       const ancho = c.measureText("00").width;
       c.font = `${1.0625 * rem}px Anton, sans-serif`;
       c.fillText(L.nombre.toUpperCase(), x0 + ancho + 0.5 * rem, y0 + 0.2 * rem);
-      c.font = `${0.625 * rem}px "IBM Plex Mono", monospace`;
+      c.font = `${0.625 * rem}px "IBM Plex Sans", system-ui, sans-serif`;
       c.fillStyle = css("--tinta-2");
       const rango = L.rango == null ? "s/d" : `${fmt(Math.round(L.rango))} dB`;
       c.fillText(`${L.n} momentos · prom. ${fmt(Math.round(L.prom))} dB · rango medio ${rango} · ${L.curvas} curvas`,
@@ -370,7 +370,7 @@
     if (marcaDb == null && !resaltado) return;
     const { m, plotW, rem } = dims;
     c.save();
-    c.font = `500 ${0.6875 * rem}px "IBM Plex Mono", monospace`;
+    c.font = `500 ${0.6875 * rem}px "IBM Plex Sans", system-ui, sans-serif`;
     if (marcaDb != null) {
       const y = Math.round(Y(marcaDb)) + 0.5;
       c.strokeStyle = TINTA; c.globalAlpha = 0.75; c.lineWidth = 1; c.setLineDash([6, 4]);
@@ -403,7 +403,7 @@
     const { m, plotW, plotH, rem } = dims;
     const tinta2 = css("--tinta-2"), linea = css("--linea");
     c.save();
-    c.font = `${0.6875 * rem}px "IBM Plex Mono", monospace`;
+    c.font = `${0.6875 * rem}px "IBM Plex Sans", system-ui, sans-serif`;
     c.fillStyle = tinta2;
     c.lineWidth = 1;
 

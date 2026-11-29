@@ -276,7 +276,7 @@
     KAMI.halo(c, k, cx, cy, rh * 0.75, rh * 0.75, velo, dpr, { tinte: 0.6 });
     if (!k.brazos.length && !chico) {
       c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--tinta-2");
-      c.font = `12px "IBM Plex Mono", monospace`;
+      c.font = `12px "IBM Plex Sans", system-ui, sans-serif`;
       c.textAlign = "center";
       c.fillText("silencio: sube la cantidad de algún tipo de sonido", cx, cy + R * 0.75);
     }

@@ -17,7 +17,7 @@
   --naturaleza: #5E9FD6;
 
   /* Tres voces */
-  --mono: "IBM Plex Mono", ui-monospace, monospace;      /* instrumento: datos, ejes, etiquetas */
+  --mono: "IBM Plex Sans", system-ui, sans-serif;      /* instrumento: datos, ejes, etiquetas */
   --serif: "Source Serif 4", Georgia, serif;             /* voz humana */
   --display: "Anton", "Arial Narrow", sans-serif;        /* números, lugares, título */
   --kanji: "Noto Serif JP", serif;
@@ -1386,7 +1386,7 @@ html[data-campo-modo="velos"] .solo-campo { display: none; }
 /* v29 · paso 03 Arma: todo el bloque cabe en una pantalla (computador) */
 .mesa__botones { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
 @media (min-width: 64rem) {
-  #mezcla .mesa { align-items: center; max-height: calc(100vh - var(--barra) - 1.5rem); }
+  #mezcla .mesa { align-items: center; }
   #mezcla .mesa__kami { position: static; gap: 0.5rem; }
   #mezcla .mesa__kami canvas { width: min(100%, calc(100vh - var(--barra) - 10.5rem)); }
   #mezcla .mesa__controles { gap: 0.75rem; }
@@ -1694,3 +1694,53 @@ html[data-campo-modo="velos"] .solo-campo { display: none; }
 .pr-kanji svg { width: min(100%, 20rem); }
 .pr-kanji { transform: translateY(-2.75rem); }
 @media (max-width: 40rem) { .pr-kanji { transform: none; } }
+
+/* v42 · comparar: vistas alternables, referencias fuera de las filas */
+.dos__vistas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.75rem; }
+.dos__vistas .boton[aria-pressed="true"] { color: var(--tinta); border-color: var(--tinta); font-weight: 700; }
+.dos__ref--guia { stroke-dasharray: 1 3; opacity: .7; }
+.dos__mediana--h { stroke-dasharray: 5 4; }
+.dos__punto--b { fill: var(--papel); stroke: var(--tinta); stroke-width: 1.6; }
+
+/* v42 · explorador: "Ordenar como tabla" junto a Pausa, destacado; reloj que corre */
+.explorador__barra { align-items: center; gap: 0.6rem; }
+.explorador__barra .explorador__tabla { position: static; box-shadow: none; background: var(--tinta); color: var(--papel); border-color: var(--tinta);
+  font-size: 0.75rem; padding: 0.5rem 1.05rem; animation: tabla-llama 2.4s ease-in-out 0.4s 2; }
+.explorador__barra .explorador__tabla:hover { background: color-mix(in srgb, var(--tinta) 82%, var(--papel)); color: var(--papel); }
+.explorador__barra .explorador__tabla[aria-pressed="true"] { background: var(--papel); color: var(--tinta); animation: none; }
+@keyframes tabla-llama { 0%, 100% { box-shadow: 0 0 0 0 rgba(30,28,26,0); } 50% { box-shadow: 0 0 0 6px rgba(30,28,26,.12); } }
+.reloj { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; color: var(--tinta); transition: opacity .3s, color .3s; }
+.reloj svg { width: 100%; height: 100%; overflow: visible; }
+.reloj circle { fill: none; stroke: currentColor; stroke-width: 1.3; }
+.reloj line { stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; transform-origin: 10px 10px; }
+.reloj__min { animation: reloj-gira 4s linear infinite; }
+.reloj__hora { animation: reloj-gira 48s linear infinite; }
+.reloj--quieto { opacity: .35; color: var(--tinta-2); }
+.reloj--quieto line { animation-play-state: paused; }
+@keyframes reloj-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .reloj line, .explorador__barra .explorador__tabla { animation: none; } }
+
+/* v42 · letra chica: IBM Plex Sans (misma familia, sin aire de máquina de escribir); cifras tabulares */
+.mono, body .etiqueta { font-variant-numeric: tabular-nums; }
+/* v42 · en computador el diseño no cambia de forma al achicar la ventana (bajo 1024 px aparece scroll horizontal) */
+@media (hover: hover) and (pointer: fine) { body { min-width: 64rem; } }
+
+/* v43 · referencias bajo el eje, enlazadas al proyecto; puntos chicos en "cada ficha" */
+.dos__ref-texto--pie { font-size: 10.5px; }
+.dos__ref-link { cursor: pointer; }
+.dos__ref-link:hover text, .dos__ref-link:focus text { fill: var(--tinta); text-decoration: underline; }
+.dos__punto--chico { stroke-width: 1.1; }
+.pr--breve { padding-top: clamp(2.5rem, 6vh, 4rem); }
+.pr__titulo--chico { font-size: clamp(1.75rem, 3.5vw, 2.75rem); }
+#referencias .pr-decisiones article > b { font-size: 0.875rem; color: var(--tinta); }
+
+/* v44 · mesa fija: misma diagramación en cualquier monitor (se escala entera, ver js/escala-mesa.js) */
+.mesa-escenario--fijo { position: relative; overflow: visible; }
+#mezcla .mesa-escenario--fijo .mesa {
+  /* todo en rem: la disposición es proporcional a la letra base, y luego se escala entera */
+  width: 105.625rem; transform-origin: 0 0;
+  grid-template-columns: 49.6875rem minmax(0, 1fr); gap: 2rem 3.5rem; align-items: center;
+}
+#mezcla .mesa-escenario--fijo .mesa__kami { position: static; gap: 0.5rem; width: 49.6875rem; padding: 2rem 1.5rem 1.5rem; }
+#mezcla .mesa-escenario--fijo .mesa__kami canvas { width: 44rem; }
+#mezcla .mesa-escenario--fijo .parecido__ficha b { font-size: 2.25rem; }

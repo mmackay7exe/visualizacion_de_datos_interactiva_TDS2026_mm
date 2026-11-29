@@ -82,7 +82,7 @@
     if (a <= 0.01) return;
     const { x: rx, y: ry, w: rw, h: rh } = region;
     ctx.save(); ctx.strokeStyle = TINTA; ctx.fillStyle = TINTA; ctx.lineWidth = 1;
-    ctx.font = `${10}px "IBM Plex Mono", monospace`; ctx.textAlign = "center";
+    ctx.font = `${10}px "IBM Plex Sans", system-ui, sans-serif`; ctx.textAlign = "center";
     for (let h = 10; h <= 18; h += 2) {
       const x = rx + rw * (0.05 + 0.9 * ((h - 9.5) / 10));
       ctx.globalAlpha = a * 0.13; ctx.setLineDash([2, 6]);
@@ -112,7 +112,7 @@
         curva(c.x, c.y, c.R * (0.12 + 0.88 * (i / c.n)) * 1.08, c.fase + i * 0.6, t);
         ctx.stroke();
       }
-      ctx.globalAlpha = a * 0.5; ctx.fillStyle = TINTA; ctx.font = `10px "IBM Plex Mono", monospace`; ctx.textAlign = "center";
+      ctx.globalAlpha = a * 0.5; ctx.fillStyle = TINTA; ctx.font = `10px "IBM Plex Sans", system-ui, sans-serif`; ctx.textAlign = "center";
       const n = ks.filter((k) => (k.f.ciudad === "Buenos Aires") === (c.nombre === "BUENOS AIRES")).length;
       ctx.fillText(`${c.nombre} · ${n}`, c.x, c.y - c.R * 1.08 - 10);
     });
