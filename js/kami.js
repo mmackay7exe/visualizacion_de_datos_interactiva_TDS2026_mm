@@ -137,7 +137,9 @@
       c.globalAlpha = a * (apagada ? 0.18 : 0.5 * (0.45 + 0.55 * lv));
       c.lineWidth = Math.max(0.6, 0.7 * sc);
       c.setLineDash(apagada ? [2, 3] : s.intensidad == null ? [2, 2] : TRAZO[s.patron] || []);
-      c.beginPath(); c.moveTo(x0 + ux * R0 * 0.6, y0 + uy * R0 * 0.6); c.lineTo(x1, y1); c.stroke();
+      // tránsito: el tallo termina donde empiezan las líneas de velocidad
+      const corte = s.categoria === "Tránsito" && !apagada ? Math.min(L * 0.55, (3.4 + i * 1.5) * sc * 1.62 + 1.3 * sc) : 0;
+      c.beginPath(); c.moveTo(x0 + ux * R0 * 0.6, y0 + uy * R0 * 0.6); c.lineTo(x1 - ux * corte, y1 - uy * corte); c.stroke();
       c.setLineDash([]);
       return { b, s, i, L, ux, uy, x1, y1, rnd, j, apagada, lv, cuna: cuna[idx] ?? Math.PI / 6 };
     });
@@ -171,25 +173,31 @@
           }
         }
       } else if (s.categoria === "Tránsito") {
-        c.strokeStyle = color; c.lineWidth = 1.5 * sc; c.lineCap = "round";
-        c.beginPath(); c.moveTo(x0 + ux * L * 0.45, y0 + uy * L * 0.45); c.lineTo(x1, y1); c.stroke();
-        c.strokeStyle = PAPEL; c.lineWidth = Math.max(0.6, 0.7 * sc);
-        const R = Math.min((2.2 + i * 1.1) * sc, ancho(L) * 1.15 + 1.5 * sc) * (anim ? estallido(b.plan, tc) : 1);
-        // contorno suave (curvas) en vez de dentado
-        const pts = Array.from({ length: 8 }, (_, n) => {
-          const u = (n / 8) * Math.PI * 2;
-          const rr = R * (1 + 0.18 * Math.sin(3 * u + b.fase) + 0.08 * (rnd() - 0.5));
-          return [x1 + Math.cos(u) * rr + j(), y1 + Math.sin(u) * rr + j()];
-        });
+        // un bloque (el vehículo) en la punta, con líneas de velocidad detrás
+        const e = anim ? estallido(b.plan, tc) : 1;
+        const bl = (3.4 + i * 1.5) * sc * e;                                   // largo del bloque
+        const bw = Math.min(bl * 0.36, ancho(L) * 1.1 + 1.2 * sc);               // medio alto (bloque más ancho que alto)
+        const fx = x1 + j(), fy = y1 + j();                                     // frente del bloque
+        const bx = fx - ux * bl, by = fy - uy * bl;                             // parte trasera
         c.globalAlpha = al * 0.95;
         c.beginPath();
-        pts.forEach((p, n) => {
-          const q = pts[(n + 1) % 8], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-          if (!n) c.moveTo((pts[7][0] + p[0]) / 2, (pts[7][1] + p[1]) / 2);
-          c.quadraticCurveTo(p[0], p[1], m[0], m[1]);
-        });
+        c.moveTo(bx + px * bw, by + py * bw); c.lineTo(fx + px * bw, fy + py * bw);
+        c.lineTo(fx - px * bw, fy - py * bw); c.lineTo(bx - px * bw, by - py * bw);
         c.closePath(); c.fill();
         if (filo) c.stroke();
+        // líneas de velocidad: tres trazos cortos, se estiran y encogen con el paso
+        c.strokeStyle = color; c.lineCap = "butt"; c.lineWidth = Math.max(0.6, bw * 0.28);
+        const gap = 0.9 * sc;
+        [-0.68, 0, 0.68].forEach((o, q) => {
+          const largo = bl * 0.62 * (anim ? 0.75 + 0.25 * Math.sin(tc * 3.1 + b.fase + q * 1.7) : 1);
+          const ox = px * bw * o, oy = py * bw * o;
+          c.globalAlpha = al * 0.85;
+          c.beginPath();
+          c.moveTo(bx - ux * gap + ox, by - uy * gap + oy);
+          c.lineTo(bx - ux * (gap + largo) + ox, by - uy * (gap + largo) + oy);
+          c.stroke();
+        });
+        c.strokeStyle = PAPEL; c.lineWidth = Math.max(0.6, 0.7 * sc);
       } else if (s.categoria === "Máquinas") {
         const v = anim ? 1.4 * sc * Math.sin(2 * Math.PI * 12 * tc + b.fase) * lv : 0;
         const n = Math.floor(1 + i * 1.2);
@@ -225,8 +233,8 @@
     c.fillStyle = TINTA; c.strokeStyle = PAPEL; c.lineWidth = Math.min(2, Math.max(1, 1.2 * sc));
     const rn = 3.2 * sc * (1 + (nucleo.esc - 1) * 0.6);
     c.beginPath(); c.arc(x0, y0, rn, 0, Math.PI * 2); c.fill(); c.stroke();
-    // Registro reconstruido (no medido en terreno): núcleo hueco
-    if (k.f?.origen === "reconstruido") {
+    // Registro simulado o reconstruido (no medido en terreno): núcleo hueco
+    if (k.f?.origen === "simulado" || k.f?.origen === "reconstruido") {
       c.fillStyle = PAPEL;
       c.beginPath(); c.arc(x0, y0, rn * 0.55, 0, Math.PI * 2); c.fill();
     }

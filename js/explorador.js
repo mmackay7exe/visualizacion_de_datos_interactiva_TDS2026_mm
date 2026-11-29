@@ -292,10 +292,10 @@
     const dc = despCiudad(ciu);
     const arriba = aPantalla(ciu.rect.x + dc.x, ciu.rect.y + dc.y + TITULO * 0.02);
     let fs = limitar(115 * cam.z, 20, 56);
-    const rec = 0;   // los reconstruidos se ven solo en el dibujo (núcleo hueco); se explican antes
+    const rec = 0;   // los simulados se ven solo en el dibujo (núcleo hueco); se explican antes
     // dentro de la ciudad (pantalla ancha) el título se corre al costado izquierdo de las láminas
     const t = vertical ? 0 : ladoTitulo;
-    const lin1 = `${ciu.zona} · ${ciu.n} momentos`, lin2 = `${rec} reconstruidos (núcleo hueco)`;
+    const lin1 = `${ciu.zona} · ${ciu.n} momentos`, lin2 = `${rec} simulados (núcleo hueco)`;
     const medidas = () => {
       c.font = `${fs}px Anton, sans-serif`;
       const w = c.measureText(ciu.ciudad).width;

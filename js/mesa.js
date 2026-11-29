@@ -223,7 +223,7 @@
           <p class="etiqueta">Dónde suena así · ${cercania(mejor.d).toLowerCase()}</p>
           <p class="parecido__ficha"><b class="display">${esc(f.lugar)}</b></p>
           <p class="parecido__lugar"><b>${fechaCorta(f.fecha)} | ${f.hora_inicio}</b></p>
-          <p class="mono parecido__meta">${f.ciudad} · ${fmt(f.db_prom)} dB${rango}${f.origen === "reconstruido" ? " · reconstruido" : ""}</p>
+          <p class="mono parecido__meta">${f.ciudad} · ${fmt(f.db_prom)} dB${rango}${esSimulado(f) ? " · simulado" : ""}</p>
           ${f.situacion_destacada ? `<p class="parecido__voz">«${esc(f.situacion_destacada)}»</p>` : ""}
           <div class="parecido__acciones">
             <button class="boton boton--lleno boton--chico" type="button" data-abrir="${f.id}">Abrir este momento</button>

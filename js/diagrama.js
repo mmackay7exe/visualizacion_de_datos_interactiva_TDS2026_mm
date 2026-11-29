@@ -45,7 +45,7 @@
     base("EJ-05", "17:20", 65, [s("Personas", "H", 4, "I", "música"), s("Tránsito", "V", 2, "I", "micros"), s("Naturaleza", "N", 1, "P", "viento")]),
     base("EJ-06", "18:40", 69, [s("Tránsito", "V", 4, "I", "motos"), s("Personas", "H", 3, "C", "venta")]),
   ];
-  const FORMA = { "Personas": "racimo", "Tránsito": "masa", "Máquinas": "láminas", "Naturaleza": "partículas" };
+  const FORMA = { "Personas": "racimo", "Tránsito": "bloque", "Máquinas": "láminas", "Naturaleza": "partículas" };
 
   function medir() {
     const r = cv.getBoundingClientRect();
@@ -243,7 +243,7 @@
     x = muestra(x, [1, 4], "puntual");
     if (x + 190 < W) {
       ctx.beginPath(); ctx.arc(x + 6, py - 4, 4, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillText("núcleo hueco: reconstruido", x + 16, py);
+      ctx.fillText("núcleo hueco: simulado", x + 16, py);
     }
     ctx.restore();
   }

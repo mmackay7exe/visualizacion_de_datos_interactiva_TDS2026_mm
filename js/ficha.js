@@ -179,7 +179,7 @@
     $("ficha-lugar").textContent = f.lugar;
     $("ficha-meta").textContent =
       `${f.ciudad ? f.ciudad + " | " : ""}${fechaCorta(f.fecha)} | ${f.hora_inicio}–${f.hora_fin || "?"} · ${f.observador || "s/n"}` +
-      (f.origen === "reconstruido" ? " · reconstruido (no medido en terreno)" : "");
+      (esSimulado(f) ? " · simulado (no medido en terreno)" : "");
     const i = recorrido.indexOf(f.id);
     $("ficha-pos").textContent = recorrido.length > 1 ? `${n2(i + 1)} / ${n2(recorrido.length)}` : "";
 

@@ -46,6 +46,8 @@ const horaDecimal = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); retu
 const horaDelDia = (hhmm) => { const h = horaDecimal(hhmm); return h < 6 ? h + 24 : h; };
 const esNoche = (f) => horaDelDia(f.hora_inicio) > 22;
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
+// Registro que no es medición de terreno (la app lo marca "simulado"; antes "reconstruido"): núcleo hueco
+const esSimulado = (f) => !!f && (f.origen === "simulado" || f.origen === "reconstruido");
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
   "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -53,12 +55,18 @@ const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
 // La página ya tiene JS: activa los estilos que dependen de él (revelado).
 document.documentElement.classList.add("js");
 
+// Fichas que están en la base pero no se muestran (errores de ingreso por confirmar; ver 01_Datos/fichas_buenos_aires/LEEME.md):
+// BA-S-01 (fecha 14/11, antes del viaje; marcada "no se midió" pero trae dB) · BA-S-02 (situaciones después
+// de la hora de término) · BA-S-03 (fecha 29/11, después del viaje)
+const FUERA_DE_LA_VISUALIZACION = ["BA-S-01", "BA-S-02", "BA-S-03"];
+
 async function cargarDatos() {
   const partes = await Promise.all(CIUDADES.map(async (c) => {
     const resp = await fetch(c.ruta);
     if (!resp.ok) throw new Error(`No se encontró ${c.ruta} (${resp.status})`);
     // Cada registro sabe de qué ciudad es y si se midió en terreno o se reconstruyó después.
-    return (await resp.json()).map((f) => ({ ...f, ciudad: c.ciudad, origen: f.origen || "terreno" }));
+    return (await resp.json()).filter((f) => !FUERA_DE_LA_VISUALIZACION.includes(f.id))
+      .map((f) => ({ ...f, ciudad: c.ciudad, origen: f.origen || "terreno" }));
   }));
   return partes.flat();
 }
@@ -74,7 +82,7 @@ function escribirConteos(fichas) {
     "fichas-vp": vp.length,
     "fichas-ba": ba.length,
     "lugares-ba": new Set(ba.map((f) => f.lugar)).size,
-    "reconstruidos-ba": ba.filter((f) => f.origen === "reconstruido").length,
+    "simulados-ba": ba.filter(esSimulado).length,
   };
   document.querySelectorAll("[data-dato]").forEach((el) => {
     const valor = conteos[el.dataset.dato];
@@ -107,7 +115,7 @@ function crearFiltroLugares(fichas) {
     if (!resumen) return;
     const fs = fichas.filter((f) => f.lugar === lugar);
     const horas = fs.map((f) => f.hora_inicio).sort((a, b) => horaDelDia(a) - horaDelDia(b));
-    const reconstruidos = fs.filter((f) => f.origen === "reconstruido").length;
+    const simulados = fs.filter(esSimulado).length;
     const proms = fs.map((f) => f.db_prom);
     const ss = fs.flatMap((f) => f.sonidos);
     const por = orden.map((e) => [e, ss.filter((s) => s.categoria === e).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
@@ -115,7 +123,7 @@ function crearFiltroLugares(fichas) {
       promedios de ${fmt(Math.min(...proms))} a ${fmt(Math.max(...proms))} dB ·
       se oyeron ${lista(por.map(([e, n]) => `<span class="resumen__e" style="--c:${ESPECIES[e].color}">${n} de ${e.toLowerCase()}</span>`))}.
       ${fs.length <= 3 ? "<em>Pocos registros: no alcanza para hablar del lugar en general.</em>" : ""}
-      ${reconstruidos ? `<em>${reconstruidos} de ${fs.length} ${reconstruidos === 1 ? "fue reconstruido" : "fueron reconstruidos"} después (figura con núcleo hueco): sirven para comparar, no como medición.</em>` : ""}`;
+      ${simulados ? `<em>${simulados} de ${fs.length} ${simulados === 1 ? "es simulado" : "son simulados"} para el prototipo (figura con núcleo hueco): no son medición de terreno.</em>` : ""}`;
   }
 
   document.addEventListener("lugar-elegido", (e) => marcar(e.detail));

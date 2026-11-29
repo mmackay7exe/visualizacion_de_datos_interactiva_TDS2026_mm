@@ -35,7 +35,7 @@
       const ev = (campo) => media(fs.map((f) => f[campo]).filter((v) => v != null));
       return {
         ...c, fs, ss, fechas,
-        rec: fs.filter((f) => f.origen === "reconstruido").length,
+        rec: fs.filter(esSimulado).length,
         noche: fs.filter(esNoche).length,
         med: mediana(fs.map((f) => f.db_prom).filter((v) => v != null)),
         porEspecie,
@@ -51,7 +51,7 @@
     const textoFechas = (fs) => (fs.length === 1 ? fs[0] : `${fs[0]} a ${fs.at(-1)}`).replace(/(\d{4})-(\d{2})-(\d{2})/g, "$3/$2");
     return `<ul class="dos__cifras-linea mono">${C.map((c) => `
       <li><b>${c.ciudad}</b> · ${c.fs.length} momentos en ${c.lugares.length} lugares · ${c.fechas.length} ${c.fechas.length === 1 ? "día" : "días"} (${textoFechas(c.fechas)})
-        ${c.rec ? ` · ${c.rec} reconstruidos` : " · todos medidos en terreno"}${c.noche ? ` · ${c.noche} de madrugada` : ""}${c.fs.length < 15 ? " · pocos datos: muestran tendencias, no diferencias firmes" : ""}</li>`).join("")}</ul>`;
+        ${c.rec ? ` · ${c.rec} simulados` : " · todos medidos en terreno"}${c.noche ? ` · ${c.noche} de madrugada` : ""}${c.fs.length < 15 ? " · pocos datos: muestran tendencias, no diferencias firmes" : ""}</li>`).join("")}</ul>`;
   }
 
   // ---------- B · Qué tan fuerte ----------
@@ -88,10 +88,10 @@
         const b = Math.round(f.db_prom);
         const n = (pilas[b] = (pilas[b] ?? -1) + 1);
         const cy = yc + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * PASO;
-        const hueco = f.origen === "reconstruido";
+        const hueco = esSimulado(f);
         svg += `<circle cx="${x(f.db_prom)}" cy="${cy}" r="4.6" class="dos__punto${hueco ? " dos__punto--hueco" : ""}" data-abrir="${f.id}" tabindex="0" role="button"
                   aria-label="${esc(nombreMomento(f, ", "))}, ${fmt(f.db_prom)} dB"
-                  data-lugar="${esc(f.lugar)}" data-info="${fechaCorta(f.fecha)} | ${f.hora_inicio} · ${fmt(f.db_prom)} dB${hueco ? " · reconstruido" : ""}"></circle>`;
+                  data-lugar="${esc(f.lugar)}" data-info="${fechaCorta(f.fecha)} | ${f.hora_inicio} · ${fmt(f.db_prom)} dB${hueco ? " · simulado" : ""}"></circle>`;
       });
       // mediana
       if (c.med != null) svg += `<line x1="${x(c.med)}" y1="${y0 + 22}" x2="${x(c.med)}" y2="${y0 + filaH - 26}" class="dos__mediana"/>
@@ -109,7 +109,7 @@
         <header><p class="etiqueta">Qué tan fuerte</p>
           <h3 class="dos__titulo">${dif == null ? "" : Math.abs(dif) < 1.5 ? "Suenan parecido" :
             `${dif > 0 ? C[1].ciudad : C[0].ciudad} suena más fuerte: su momento típico (la mediana) está en ${fmt(Math.max(C[0].med, C[1].med), 1)} dB, ${fmt(Math.abs(dif), 1)} dB sobre ${dif > 0 ? C[0].ciudad : C[1].ciudad} (${fmt(Math.min(C[0].med, C[1].med), 1)} dB)`}</h3>
-          <p class="mono nota">Cada punto es un momento: tócalo para abrirlo. Hueco: reconstruido · líneas punteadas: referencias publicadas (abajo).</p>
+          <p class="mono nota">Cada punto es un momento: tócalo para abrirlo. Hueco: simulado · líneas punteadas: referencias publicadas (abajo).</p>
         </header>
         <div class="dos__vistas" role="group" aria-label="Cómo ordenar los momentos">
           <button class="boton boton--chico" type="button" data-vista-de="fuerza" data-vista="nivel" aria-pressed="true">Por nivel (dB)</button>
@@ -147,10 +147,10 @@
       if (c.med != null) svg += `<line x1="${izq}" y1="${y(c.med)}" x2="${W - der}" y2="${y(c.med)}" class="dos__mediana dos__mediana--h"/>`;
       c.fs.forEach((f) => {
         if (f.db_prom == null) return;
-        const hueco = f.origen === "reconstruido";
+        const hueco = esSimulado(f);
         svg += `<circle cx="${x(horaDelDia(f.hora_inicio))}" cy="${y(f.db_prom)}" r="4.6" class="dos__punto${hueco ? " dos__punto--hueco" : ""}" data-abrir="${f.id}" tabindex="0" role="button"
                   aria-label="${esc(nombreMomento(f, ", "))}, ${fmt(f.db_prom)} dB"
-                  data-lugar="${esc(f.lugar)}" data-info="${fechaCorta(f.fecha)} | ${f.hora_inicio} · ${fmt(f.db_prom)} dB${hueco ? " · reconstruido" : ""}"></circle>`;
+                  data-lugar="${esc(f.lugar)}" data-info="${fechaCorta(f.fecha)} | ${f.hora_inicio} · ${fmt(f.db_prom)} dB${hueco ? " · simulado" : ""}"></circle>`;
       });
     });
     return `<svg class="dos__fuerza" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cada momento por hora del registro y nivel, por ciudad">${svg}</svg>`;
@@ -247,7 +247,7 @@
           const cols = Math.min(COL, total[v]);
           const cx = x(v) + ((n % COL) - (cols - 1) / 2) * P;
           const cy = y + (k ? 1 : -1) * (5 + Math.floor(n / COL) * P);
-          const hueco = f.origen === "reconstruido";
+          const hueco = esSimulado(f);
           det += `<circle cx="${cx}" cy="${cy}" r="2.6" class="dos__punto dos__punto--chico${k ? " dos__punto--b" : ""}${hueco ? " dos__punto--hueco" : ""}" data-abrir="${f.id}" tabindex="0" role="button"
                     aria-label="${esc(nombreMomento(f, ", "))}, ${nombre}: ${v}" data-lugar="${esc(f.lugar)}" data-info="${fechaCorta(f.fecha)} | ${f.hora_inicio} · ${nombre.toLowerCase()} ${v}"></circle>`;
         });
